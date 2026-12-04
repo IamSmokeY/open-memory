@@ -57,6 +57,30 @@ set `OPEN_MEMORY_ALLOW_OPEN=1` only if you mean to share an open memory. With
 no Postgres URL the image keeps a SQLite memory in `/data` (mount a volume
 there to keep it).
 
+## Deploy from GitHub Actions
+
+`.github/workflows/deploy.yml` runs the release steps above from the Actions
+tab. It is manual: choose **Deploy → Run workflow**, enter a commit, tag or
+branch, and it builds the image, updates the Cloud Run service and deploys
+Hosting. Tick **dry_run** to build and check access without deploying. It
+changes only the image, so the service keeps its secrets and settings.
+
+It signs in with Workload Identity Federation, so no key is stored in GitHub.
+Set these repository variables (Settings → Secrets and variables → Actions →
+Variables):
+
+| Variable | Value |
+|---|---|
+| `GCP_PROJECT_ID` | Your project ID |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER` |
+| `GCP_DEPLOY_SERVICE_ACCOUNT` | The deploy service account's email |
+
+The deploy account needs `roles/run.developer` and
+`roles/firebasehosting.admin` on the project, `roles/artifactregistry.writer`
+on the image repository, and `roles/iam.serviceAccountUser` on the runtime
+service account. Restrict the identity provider to your repository and its
+`main` branch.
+
 ## Logs
 
 The server emits structured JSON logs on Cloud Run. Tool-call events record
