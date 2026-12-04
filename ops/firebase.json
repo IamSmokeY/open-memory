@@ -1,0 +1,99 @@
+{
+  "hosting": {
+    "public": "frontend",
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com; frame-src https://apis.google.com https://accounts.google.com https://PROJECT_ID.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/mcp",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/health",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/authorize",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/token",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/register",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/revoke",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/.well-known/**",
+        "run": {
+          "serviceId": "open-memory",
+          "region": "asia-southeast1"
+        }
+      },
+      {
+        "source": "/connect",
+        "destination": "/index.html"
+      }
+    ],
+    "ignore": [
+      "vendor/build.sh",
+      "biome.json",
+      "**/.*"
+    ]
+  }
+}

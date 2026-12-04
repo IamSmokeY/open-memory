@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local settings: never commit
+.env
+.env.*
+!.env.example
+*.env
+env.yaml
+firebase-web.json
+.firebaserc
+
+# Local data
+*.db
+*.db-shm
+*.db-wal
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+.firebase/

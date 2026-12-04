@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Open Memory mark: a centre memory linked to three others.
+       The page draws the same "mark" symbol inside its own tile so it can
+       follow the theme; this file's tile is the browser-tab icon. The mark
+       is scaled to fill about three quarters of the tile here so it reads at 16px tab
+       size next to other sites' icons. -->
+  <defs>
+    <symbol id="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+      <circle cx="12" cy="12" r="2.5"/>
+      <circle cx="5" cy="6" r="1.8"/>
+      <circle cx="19" cy="7" r="1.8"/>
+      <circle cx="17" cy="19" r="1.8"/>
+      <path d="M10 10.5 6.4 7.2M14.2 11 17.4 8.1M13.4 14 16 17.4"/>
+    </symbol>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#18181b"/>
+  <use href="#mark" x="1.9" y="1.3" width="28.2" height="28.2" stroke-width="2.5" style="color:#fff"/>
+</svg>

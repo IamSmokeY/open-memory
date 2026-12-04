@@ -1,0 +1,67 @@
+[project]
+name = "open-memory"
+version = "0.1.0"
+license = "MIT"
+description = "Graph memory service for AI assistants, over MCP"
+requires-python = ">=3.14"
+dependencies = [
+    "aiosqlite>=0.21",
+    "fastapi>=0.143.3",
+    "google-auth>=2.62.0",
+    "httpx2>=2.13.1",
+    "mcp>=2.3,<3",
+    "openai>=3.35",
+    "psycopg[binary,pool]>=3.3",
+    "requests>=2.34.2",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+open-memory = "open_memory.server:main"
+open-memory-server = "open_memory.app:main"
+open-memory-backfill = "open_memory.backfill:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Share the database pool across tests.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[tool.uv]
+# Supply-chain cooldown.
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # import order
+    "B",             # bugbear: likely bugs
+    "UP",            # newer syntax
+    "ASYNC",         # async pitfalls
+    "S",             # bandit: security
+    "SIM",           # simpler code
+    "RUF",           # ruff's own
+]
+ignore = [
+    "B008",  # FastAPI's Depends()/Query() defaults are the intended pattern
+    "S608",  # SQL is built only from placeholders and fixed fragments; values are always bound
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "ASYNC110"]  # asserts, fake secrets, waiting for a test server

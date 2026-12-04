@@ -1,0 +1,113 @@
+{
+  "store_source_sha256": "d4256e09afa535b274fa3c7a42880c098c9cdbffb1285c71c76a9fcd0ea1c9ef",
+  "backend": "SQLite, file-backed, one owner, sequential requests",
+  "database_location": "disposable directories under the current working directory",
+  "embeddings": "disabled; no provider calls",
+  "environment": {
+    "python": "3.14.4",
+    "sqlite": "3.46.1",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "cpu": "AMD EPYC 9454P 48-Core Processor",
+    "logical_cpus_visible": 8
+  },
+  "runs_per_size": 3,
+  "warmups_per_operation_per_run": 20,
+  "timing_includes": "GraphStore call plus response validation; excludes process startup, seeding, HTTP/MCP, JSON serialization, and external services",
+  "results": [
+    {
+      "memories": 100,
+      "nodes": 124,
+      "edges": 123,
+      "operations": {
+        "keyword_recall": {
+          "samples": 300,
+          "p50_ms": 0.569,
+          "p95_ms": 0.807
+        },
+        "exact_title_search": {
+          "samples": 300,
+          "p50_ms": 0.644,
+          "p95_ms": 0.784
+        },
+        "content_search": {
+          "samples": 300,
+          "p50_ms": 0.408,
+          "p95_ms": 0.527
+        },
+        "one_hop_walk": {
+          "samples": 300,
+          "p50_ms": 0.345,
+          "p95_ms": 0.467
+        },
+        "feed_20": {
+          "samples": 300,
+          "p50_ms": 0.46,
+          "p95_ms": 0.695
+        },
+        "overview": {
+          "samples": 300,
+          "p50_ms": 1.357,
+          "p95_ms": 2.039
+        },
+        "graph_export": {
+          "samples": 300,
+          "p50_ms": 1.974,
+          "p95_ms": 2.101
+        },
+        "save_one": {
+          "samples": 300,
+          "p50_ms": 1.645,
+          "p95_ms": 1.941
+        }
+      }
+    },
+    {
+      "memories": 1000,
+      "nodes": 1024,
+      "edges": 1023,
+      "operations": {
+        "keyword_recall": {
+          "samples": 300,
+          "p50_ms": 1.631,
+          "p95_ms": 1.703
+        },
+        "exact_title_search": {
+          "samples": 300,
+          "p50_ms": 2.666,
+          "p95_ms": 2.782
+        },
+        "content_search": {
+          "samples": 300,
+          "p50_ms": 0.649,
+          "p95_ms": 0.722
+        },
+        "one_hop_walk": {
+          "samples": 300,
+          "p50_ms": 0.793,
+          "p95_ms": 0.819
+        },
+        "feed_20": {
+          "samples": 300,
+          "p50_ms": 0.731,
+          "p95_ms": 0.751
+        },
+        "overview": {
+          "samples": 300,
+          "p50_ms": 1.813,
+          "p95_ms": 2.444
+        },
+        "graph_export": {
+          "samples": 300,
+          "p50_ms": 53.367,
+          "p95_ms": 58.067
+        },
+        "save_one": {
+          "samples": 300,
+          "p50_ms": 2.463,
+          "p95_ms": 2.764
+        }
+      }
+    }
+  ]
+}

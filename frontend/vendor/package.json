@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "dependencies": {
+    "three": "0.185.1",
+    "3d-force-graph": "1.80.0",
+    "three-spritetext": "1.10.0",
+    "firebase": "11.10.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

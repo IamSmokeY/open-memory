@@ -1,0 +1,3274 @@
+{
+  "fixture_sha256": "606c7c613898547836cdef0ebbeff11c4cc1e03c23c2daefe6de547b099c0fa0",
+  "model": "text-embedding-3-small",
+  "dimensions": 512,
+  "notes": 1000,
+  "versions": {
+    "postgres": "17.11 (Debian 17.11-1.pgdg12+2)",
+    "pgvector": "0.8.7"
+  },
+  "words": {
+    "queries": 100,
+    "workers": 1,
+    "errors": 0,
+    "provider_batches": 0,
+    "embedding_fallbacks": 0,
+    "top1": 57,
+    "top5": 80,
+    "mrr5": 0.728,
+    "empty_on_unanswerable": 0,
+    "p50_ms": 47.0185,
+    "p95_ms": 51.023,
+    "queries_per_second": 20.74,
+    "samples": [
+      {
+        "question": "Can Birch recover a three-week-old nightly copy?",
+        "group": "paraphrase",
+        "latency_ms": 49.006,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I drop the library computer in the night slot?",
+        "group": "paraphrase",
+        "latency_ms": 46.932,
+        "rank": 4,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Can I restore last month's nightly Atlas snapshot?",
+        "group": "paraphrase",
+        "latency_ms": 48.046,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can Noor eat tahini made from sesame seeds?",
+        "group": "paraphrase",
+        "latency_ms": 47.061,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "How are Orchid rail tickets reimbursed?",
+        "group": "direct",
+        "latency_ms": 49.117,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How do I return a library book after hours?",
+        "group": "direct",
+        "latency_ms": 47.96,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "How does Atlas announce outages?",
+        "group": "direct",
+        "latency_ms": 48.039,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Juniper repay rail travel?",
+        "group": "direct",
+        "latency_ms": 49.918,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Lin keep undeveloped film cold?",
+        "group": "paraphrase",
+        "latency_ms": 49.316,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Mira avoid caffeine in the afternoon?",
+        "group": "paraphrase",
+        "latency_ms": 69.068,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Mira commute on Friday?",
+        "group": "direct",
+        "latency_ms": 46.035,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Ravi protect his hearing at gigs?",
+        "group": "direct",
+        "latency_ms": 45.935,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "How does Tony get to work during winter?",
+        "group": "direct",
+        "latency_ms": 47.068,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Tony travel to work when it's warm?",
+        "group": "paraphrase",
+        "latency_ms": 48.034,
+        "rank": 2,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does a Juniper employee receive their train fare refund?",
+        "group": "paraphrase",
+        "latency_ms": 49.15,
+        "rank": 4,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How is the north cabin heated?",
+        "group": "direct",
+        "latency_ms": 46.982,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How long are nightly Atlas backups kept?",
+        "group": "direct",
+        "latency_ms": 46.99,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How many bedrooms does the north cabin have?",
+        "group": "unanswerable",
+        "latency_ms": 45.965,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How many seats are on the mountain shuttle?",
+        "group": "unanswerable",
+        "latency_ms": 47.054,
+        "rank": null,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "How much does Noor pay for cello lessons?",
+        "group": "unanswerable",
+        "latency_ms": 45.937,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "How should diagnostics be prepared before sending them to the Atlas help desk?",
+        "group": "paraphrase",
+        "latency_ms": 47.059,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How will Atlas customers hear about interruptions on their phones?",
+        "group": "paraphrase",
+        "latency_ms": 46.945,
+        "rank": 4,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "If locked out of the northern lodge, where should I look?",
+        "group": "paraphrase",
+        "latency_ms": 46.954,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "What coffee does Mira order after noon?",
+        "group": "direct",
+        "latency_ms": 47.895,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "What day do the youngest greenhouse plants get a drink?",
+        "group": "paraphrase",
+        "latency_ms": 45.896,
+        "rank": 3,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What digitization setting does Lin use for paper photos?",
+        "group": "paraphrase",
+        "latency_ms": 48.071,
+        "rank": 5,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What heats the south cabin?",
+        "group": "direct",
+        "latency_ms": 45.952,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What is Birch support's telephone number?",
+        "group": "unanswerable",
+        "latency_ms": 48.999,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Tony's summer commute?",
+        "group": "direct",
+        "latency_ms": 47.046,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the museum wheelchair deposit?",
+        "group": "unanswerable",
+        "latency_ms": 47.045,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What is the serial number of Lin's microscope?",
+        "group": "unanswerable",
+        "latency_ms": 46.041,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What must happen before Atlas logs go to support?",
+        "group": "direct",
+        "latency_ms": 51.998,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What replaces Tony's bicycle commute in cold weather?",
+        "group": "paraphrase",
+        "latency_ms": 45.941,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What resolution does Lin use to scan prints?",
+        "group": "direct",
+        "latency_ms": 120.162,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What should be attached to a Birch support request?",
+        "group": "direct",
+        "latency_ms": 47.025,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What stops the mountain shuttle?",
+        "group": "direct",
+        "latency_ms": 47.903,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What tea does Tony drink before presentations?",
+        "group": "direct",
+        "latency_ms": 47.046,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What time can guests get an evening meal at Cedar?",
+        "group": "paraphrase",
+        "latency_ms": 47.84,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time does the library open on Saturdays?",
+        "group": "unanswerable",
+        "latency_ms": 46.974,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What visual evidence does the Birch help desk ask for?",
+        "group": "paraphrase",
+        "latency_ms": 48.969,
+        "rank": 4,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What weather stops the ferry?",
+        "group": "direct",
+        "latency_ms": 44.945,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "What's the Atlas monthly archive retention period?",
+        "group": "direct",
+        "latency_ms": 48.01,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When are Mira's piano lessons?",
+        "group": "direct",
+        "latency_ms": 45.885,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "When do the boats suspend service because of lightning?",
+        "group": "paraphrase",
+        "latency_ms": 46.906,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "When do the long-term Atlas copies age out?",
+        "group": "paraphrase",
+        "latency_ms": 48.963,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch prune nightly backups?",
+        "group": "direct",
+        "latency_ms": 48.955,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch test its backups?",
+        "group": "direct",
+        "latency_ms": 47.071,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Juniper's deployment window?",
+        "group": "direct",
+        "latency_ms": 46.967,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Noor's cello lesson?",
+        "group": "direct",
+        "latency_ms": 46.075,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "When is Orchid's deployment window?",
+        "group": "direct",
+        "latency_ms": 47.946,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is supper at Cedar Shelter?",
+        "group": "direct",
+        "latency_ms": 47.994,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is the Atlas restore drill?",
+        "group": "direct",
+        "latency_ms": 46.993,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When should the greenhouse seedlings be watered?",
+        "group": "direct",
+        "latency_ms": 47.942,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "When should we mist the greenhouse orchids?",
+        "group": "direct",
+        "latency_ms": 47.031,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where are Juniper release notes published?",
+        "group": "direct",
+        "latency_ms": 51.023,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can I borrow a museum wheelchair?",
+        "group": "direct",
+        "latency_ms": 44.878,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Where can I get the device that narrates the exhibits?",
+        "group": "paraphrase",
+        "latency_ms": 45.027,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "Where can readers leave a novel after closing?",
+        "group": "paraphrase",
+        "latency_ms": 46.974,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "Where can someone read what changed in a Juniper version?",
+        "group": "paraphrase",
+        "latency_ms": 46.95,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do I return a borrowed library laptop?",
+        "group": "direct",
+        "latency_ms": 46.952,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Where do visitors pick up museum audio guides?",
+        "group": "direct",
+        "latency_ms": 45.983,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Where does Juniper announce outages?",
+        "group": "direct",
+        "latency_ms": 46.97,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Lin store negatives?",
+        "group": "direct",
+        "latency_ms": 47.081,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Ravi keep concert tickets?",
+        "group": "direct",
+        "latency_ms": 51.105,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the bakery send extra loaves?",
+        "group": "direct",
+        "latency_ms": 47.922,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where does the kitchen send leftover frying grease?",
+        "group": "paraphrase",
+        "latency_ms": 47.981,
+        "rank": 2,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where is the lab microscope manual?",
+        "group": "direct",
+        "latency_ms": 45.925,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Where is the lab telescope manual?",
+        "group": "direct",
+        "latency_ms": 47.96,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Where is the north cabin's spare key?",
+        "group": "direct",
+        "latency_ms": 46.011,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where should a Juniper user look during downtime?",
+        "group": "paraphrase",
+        "latency_ms": 46.091,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should winter coats for Cedar Shelter go?",
+        "group": "direct",
+        "latency_ms": 46.962,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where will an Orchid employee see their train fare paid back?",
+        "group": "paraphrase",
+        "latency_ms": 49.002,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which afternoon can Orchid ship a new build?",
+        "group": "paraphrase",
+        "latency_ms": 49.841,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which bank processes Juniper travel refunds?",
+        "group": "unanswerable",
+        "latency_ms": 47.013,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which brand of earplugs does Ravi buy?",
+        "group": "unanswerable",
+        "latency_ms": 45.914,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which cabin burns logs to stay warm?",
+        "group": "paraphrase",
+        "latency_ms": 53.131,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which charity gets the bread that didn't sell?",
+        "group": "paraphrase",
+        "latency_ms": 46.968,
+        "rank": 1,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Which door takes donations of warm outerwear?",
+        "group": "paraphrase",
+        "latency_ms": 44.965,
+        "rank": null,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains instructions for the lab's magnifying instrument?",
+        "group": "paraphrase",
+        "latency_ms": 45.982,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains the stargazing instrument's instructions?",
+        "group": "paraphrase",
+        "latency_ms": 47.106,
+        "rank": 2,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which drink does Tony choose before giving a talk?",
+        "group": "paraphrase",
+        "latency_ms": 47.024,
+        "rank": 3,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Which entrance provides museum mobility equipment?",
+        "group": "paraphrase",
+        "latency_ms": 45.05,
+        "rank": 3,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which evening does Noor practice a bowed instrument?",
+        "group": "paraphrase",
+        "latency_ms": 45.965,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which folder holds Ravi's gig stubs?",
+        "group": "paraphrase",
+        "latency_ms": 45.941,
+        "rank": 2,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which greenhouse flowers get sprayed on Thursday?",
+        "group": "paraphrase",
+        "latency_ms": 45.895,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which ingredient is unsafe for Noor?",
+        "group": "direct",
+        "latency_ms": 46.98,
+        "rank": 2,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which lodge uses electricity to move heat indoors?",
+        "group": "paraphrase",
+        "latency_ms": 46.067,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which month do we rehearse bringing Atlas back?",
+        "group": "paraphrase",
+        "latency_ms": 46.924,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which month is reserved for Birch disaster recovery practice?",
+        "group": "paraphrase",
+        "latency_ms": 49.964,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which morning is set aside for shipping Juniper changes?",
+        "group": "paraphrase",
+        "latency_ms": 47.082,
+        "rank": 4,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which nut is unsafe for Tony?",
+        "group": "direct",
+        "latency_ms": 45.016,
+        "rank": 4,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Which road condition cancels the bus over the pass?",
+        "group": "paraphrase",
+        "latency_ms": 46.947,
+        "rank": 1,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Who approved the Atlas monthly archive budget?",
+        "group": "unanswerable",
+        "latency_ms": 47.012,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who blocks loud music at live performances?",
+        "group": "paraphrase",
+        "latency_ms": 47.125,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "Who can let guests into the southern lodge if they lose their key?",
+        "group": "paraphrase",
+        "latency_ms": 47.906,
+        "rank": 2,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Who cannot safely eat groundnuts?",
+        "group": "paraphrase",
+        "latency_ms": 45.005,
+        "rank": null,
+        "returned": 0,
+        "error": null
+      },
+      {
+        "question": "Who crosses the water to get to work at the end of the week?",
+        "group": "paraphrase",
+        "latency_ms": 45.952,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Who holds the south cabin's backup key?",
+        "group": "direct",
+        "latency_ms": 47.079,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who practices the keyboard before lunch on Sundays?",
+        "group": "paraphrase",
+        "latency_ms": 46.93,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Who takes the bakery's used oil?",
+        "group": "direct",
+        "latency_ms": 46.043,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      }
+    ]
+  },
+  "new": {
+    "queries": 100,
+    "workers": 1,
+    "errors": 0,
+    "provider_batches": 100,
+    "embedding_fallbacks": 0,
+    "top1": 86,
+    "top5": 89,
+    "mrr5": 0.97,
+    "empty_on_unanswerable": 0,
+    "p50_ms": 193.9505,
+    "p95_ms": 228.811,
+    "queries_per_second": 5.04,
+    "samples": [
+      {
+        "question": "Can Birch recover a three-week-old nightly copy?",
+        "group": "paraphrase",
+        "latency_ms": 209.905,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I drop the library computer in the night slot?",
+        "group": "paraphrase",
+        "latency_ms": 216.066,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I restore last month's nightly Atlas snapshot?",
+        "group": "paraphrase",
+        "latency_ms": 197.026,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can Noor eat tahini made from sesame seeds?",
+        "group": "paraphrase",
+        "latency_ms": 190.002,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "How are Orchid rail tickets reimbursed?",
+        "group": "direct",
+        "latency_ms": 165.947,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How do I return a library book after hours?",
+        "group": "direct",
+        "latency_ms": 206.079,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Atlas announce outages?",
+        "group": "direct",
+        "latency_ms": 197.03,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Juniper repay rail travel?",
+        "group": "direct",
+        "latency_ms": 193.94,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Lin keep undeveloped film cold?",
+        "group": "paraphrase",
+        "latency_ms": 175.789,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Mira avoid caffeine in the afternoon?",
+        "group": "paraphrase",
+        "latency_ms": 204.928,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Mira commute on Friday?",
+        "group": "direct",
+        "latency_ms": 215.02,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Ravi protect his hearing at gigs?",
+        "group": "direct",
+        "latency_ms": 194.982,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Tony get to work during winter?",
+        "group": "direct",
+        "latency_ms": 185.952,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Tony travel to work when it's warm?",
+        "group": "paraphrase",
+        "latency_ms": 185.954,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does a Juniper employee receive their train fare refund?",
+        "group": "paraphrase",
+        "latency_ms": 251.034,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How is the north cabin heated?",
+        "group": "direct",
+        "latency_ms": 180.978,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How long are nightly Atlas backups kept?",
+        "group": "direct",
+        "latency_ms": 207.085,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How many bedrooms does the north cabin have?",
+        "group": "unanswerable",
+        "latency_ms": 238.027,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How many seats are on the mountain shuttle?",
+        "group": "unanswerable",
+        "latency_ms": 198.014,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How much does Noor pay for cello lessons?",
+        "group": "unanswerable",
+        "latency_ms": 196.385,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How should diagnostics be prepared before sending them to the Atlas help desk?",
+        "group": "paraphrase",
+        "latency_ms": 175.929,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How will Atlas customers hear about interruptions on their phones?",
+        "group": "paraphrase",
+        "latency_ms": 177.073,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "If locked out of the northern lodge, where should I look?",
+        "group": "paraphrase",
+        "latency_ms": 208.954,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What coffee does Mira order after noon?",
+        "group": "direct",
+        "latency_ms": 218.087,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What day do the youngest greenhouse plants get a drink?",
+        "group": "paraphrase",
+        "latency_ms": 163.924,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What digitization setting does Lin use for paper photos?",
+        "group": "paraphrase",
+        "latency_ms": 193.954,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What heats the south cabin?",
+        "group": "direct",
+        "latency_ms": 199.074,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Birch support's telephone number?",
+        "group": "unanswerable",
+        "latency_ms": 180.017,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Tony's summer commute?",
+        "group": "direct",
+        "latency_ms": 202.004,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the museum wheelchair deposit?",
+        "group": "unanswerable",
+        "latency_ms": 184.067,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the serial number of Lin's microscope?",
+        "group": "unanswerable",
+        "latency_ms": 178.902,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What must happen before Atlas logs go to support?",
+        "group": "direct",
+        "latency_ms": 179.999,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What replaces Tony's bicycle commute in cold weather?",
+        "group": "paraphrase",
+        "latency_ms": 191.048,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What resolution does Lin use to scan prints?",
+        "group": "direct",
+        "latency_ms": 228.811,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What should be attached to a Birch support request?",
+        "group": "direct",
+        "latency_ms": 187.051,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What stops the mountain shuttle?",
+        "group": "direct",
+        "latency_ms": 204.984,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What tea does Tony drink before presentations?",
+        "group": "direct",
+        "latency_ms": 190.938,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time can guests get an evening meal at Cedar?",
+        "group": "paraphrase",
+        "latency_ms": 184.006,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time does the library open on Saturdays?",
+        "group": "unanswerable",
+        "latency_ms": 187.999,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What visual evidence does the Birch help desk ask for?",
+        "group": "paraphrase",
+        "latency_ms": 193.947,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What weather stops the ferry?",
+        "group": "direct",
+        "latency_ms": 190.026,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What's the Atlas monthly archive retention period?",
+        "group": "direct",
+        "latency_ms": 194.013,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When are Mira's piano lessons?",
+        "group": "direct",
+        "latency_ms": 189.957,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "When do the boats suspend service because of lightning?",
+        "group": "paraphrase",
+        "latency_ms": 172.929,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "When do the long-term Atlas copies age out?",
+        "group": "paraphrase",
+        "latency_ms": 192.948,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch prune nightly backups?",
+        "group": "direct",
+        "latency_ms": 199.038,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch test its backups?",
+        "group": "direct",
+        "latency_ms": 184.976,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Juniper's deployment window?",
+        "group": "direct",
+        "latency_ms": 170.941,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Noor's cello lesson?",
+        "group": "direct",
+        "latency_ms": 198.04,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Orchid's deployment window?",
+        "group": "direct",
+        "latency_ms": 200.945,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is supper at Cedar Shelter?",
+        "group": "direct",
+        "latency_ms": 194.0,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is the Atlas restore drill?",
+        "group": "direct",
+        "latency_ms": 185.067,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When should the greenhouse seedlings be watered?",
+        "group": "direct",
+        "latency_ms": 207.942,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "When should we mist the greenhouse orchids?",
+        "group": "direct",
+        "latency_ms": 203.02,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where are Juniper release notes published?",
+        "group": "direct",
+        "latency_ms": 191.973,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can I borrow a museum wheelchair?",
+        "group": "direct",
+        "latency_ms": 227.03,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Where can I get the device that narrates the exhibits?",
+        "group": "paraphrase",
+        "latency_ms": 200.05,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can readers leave a novel after closing?",
+        "group": "paraphrase",
+        "latency_ms": 188.965,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where can someone read what changed in a Juniper version?",
+        "group": "paraphrase",
+        "latency_ms": 201.926,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do I return a borrowed library laptop?",
+        "group": "direct",
+        "latency_ms": 192.975,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do visitors pick up museum audio guides?",
+        "group": "direct",
+        "latency_ms": 199.963,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Juniper announce outages?",
+        "group": "direct",
+        "latency_ms": 171.062,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Lin store negatives?",
+        "group": "direct",
+        "latency_ms": 201.956,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Ravi keep concert tickets?",
+        "group": "direct",
+        "latency_ms": 192.891,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the bakery send extra loaves?",
+        "group": "direct",
+        "latency_ms": 208.61,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the kitchen send leftover frying grease?",
+        "group": "paraphrase",
+        "latency_ms": 195.009,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where is the lab microscope manual?",
+        "group": "direct",
+        "latency_ms": 176.06,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the lab telescope manual?",
+        "group": "direct",
+        "latency_ms": 203.019,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the north cabin's spare key?",
+        "group": "direct",
+        "latency_ms": 186.945,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should a Juniper user look during downtime?",
+        "group": "paraphrase",
+        "latency_ms": 169.021,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should winter coats for Cedar Shelter go?",
+        "group": "direct",
+        "latency_ms": 172.995,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where will an Orchid employee see their train fare paid back?",
+        "group": "paraphrase",
+        "latency_ms": 199.943,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which afternoon can Orchid ship a new build?",
+        "group": "paraphrase",
+        "latency_ms": 174.985,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which bank processes Juniper travel refunds?",
+        "group": "unanswerable",
+        "latency_ms": 217.959,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which brand of earplugs does Ravi buy?",
+        "group": "unanswerable",
+        "latency_ms": 248.97,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which cabin burns logs to stay warm?",
+        "group": "paraphrase",
+        "latency_ms": 213.986,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which charity gets the bread that didn't sell?",
+        "group": "paraphrase",
+        "latency_ms": 217.014,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which door takes donations of warm outerwear?",
+        "group": "paraphrase",
+        "latency_ms": 196.949,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains instructions for the lab's magnifying instrument?",
+        "group": "paraphrase",
+        "latency_ms": 176.946,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains the stargazing instrument's instructions?",
+        "group": "paraphrase",
+        "latency_ms": 170.003,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drink does Tony choose before giving a talk?",
+        "group": "paraphrase",
+        "latency_ms": 199.989,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which entrance provides museum mobility equipment?",
+        "group": "paraphrase",
+        "latency_ms": 191.995,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which evening does Noor practice a bowed instrument?",
+        "group": "paraphrase",
+        "latency_ms": 581.001,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which folder holds Ravi's gig stubs?",
+        "group": "paraphrase",
+        "latency_ms": 189.026,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which greenhouse flowers get sprayed on Thursday?",
+        "group": "paraphrase",
+        "latency_ms": 185.939,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which ingredient is unsafe for Noor?",
+        "group": "direct",
+        "latency_ms": 179.992,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which lodge uses electricity to move heat indoors?",
+        "group": "paraphrase",
+        "latency_ms": 229.013,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Which month do we rehearse bringing Atlas back?",
+        "group": "paraphrase",
+        "latency_ms": 170.985,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which month is reserved for Birch disaster recovery practice?",
+        "group": "paraphrase",
+        "latency_ms": 195.039,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which morning is set aside for shipping Juniper changes?",
+        "group": "paraphrase",
+        "latency_ms": 195.947,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which nut is unsafe for Tony?",
+        "group": "direct",
+        "latency_ms": 188.032,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which road condition cancels the bus over the pass?",
+        "group": "paraphrase",
+        "latency_ms": 177.949,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Who approved the Atlas monthly archive budget?",
+        "group": "unanswerable",
+        "latency_ms": 195.028,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who blocks loud music at live performances?",
+        "group": "paraphrase",
+        "latency_ms": 189.881,
+        "rank": 1,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Who can let guests into the southern lodge if they lose their key?",
+        "group": "paraphrase",
+        "latency_ms": 198.988,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who cannot safely eat groundnuts?",
+        "group": "paraphrase",
+        "latency_ms": 214.076,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Who crosses the water to get to work at the end of the week?",
+        "group": "paraphrase",
+        "latency_ms": 185.984,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who holds the south cabin's backup key?",
+        "group": "direct",
+        "latency_ms": 174.938,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who practices the keyboard before lunch on Sundays?",
+        "group": "paraphrase",
+        "latency_ms": 186.999,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who takes the bakery's used oil?",
+        "group": "direct",
+        "latency_ms": 198.984,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      }
+    ]
+  },
+  "cached": {
+    "queries": 100,
+    "workers": 1,
+    "errors": 0,
+    "provider_batches": 0,
+    "embedding_fallbacks": 0,
+    "top1": 86,
+    "top5": 89,
+    "mrr5": 0.97,
+    "empty_on_unanswerable": 0,
+    "p50_ms": 49.9835,
+    "p95_ms": 52.932,
+    "queries_per_second": 19.75,
+    "samples": [
+      {
+        "question": "Can Birch recover a three-week-old nightly copy?",
+        "group": "paraphrase",
+        "latency_ms": 52.022,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I drop the library computer in the night slot?",
+        "group": "paraphrase",
+        "latency_ms": 50.03,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I restore last month's nightly Atlas snapshot?",
+        "group": "paraphrase",
+        "latency_ms": 51.925,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can Noor eat tahini made from sesame seeds?",
+        "group": "paraphrase",
+        "latency_ms": 49.922,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "How are Orchid rail tickets reimbursed?",
+        "group": "direct",
+        "latency_ms": 52.932,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How do I return a library book after hours?",
+        "group": "direct",
+        "latency_ms": 50.011,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Atlas announce outages?",
+        "group": "direct",
+        "latency_ms": 49.985,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Juniper repay rail travel?",
+        "group": "direct",
+        "latency_ms": 51.014,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Lin keep undeveloped film cold?",
+        "group": "paraphrase",
+        "latency_ms": 49.832,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Mira avoid caffeine in the afternoon?",
+        "group": "paraphrase",
+        "latency_ms": 49.07,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Mira commute on Friday?",
+        "group": "direct",
+        "latency_ms": 48.888,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Ravi protect his hearing at gigs?",
+        "group": "direct",
+        "latency_ms": 48.977,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Tony get to work during winter?",
+        "group": "direct",
+        "latency_ms": 49.109,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Tony travel to work when it's warm?",
+        "group": "paraphrase",
+        "latency_ms": 49.078,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does a Juniper employee receive their train fare refund?",
+        "group": "paraphrase",
+        "latency_ms": 51.996,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How is the north cabin heated?",
+        "group": "direct",
+        "latency_ms": 49.011,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How long are nightly Atlas backups kept?",
+        "group": "direct",
+        "latency_ms": 51.079,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How many bedrooms does the north cabin have?",
+        "group": "unanswerable",
+        "latency_ms": 48.995,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How many seats are on the mountain shuttle?",
+        "group": "unanswerable",
+        "latency_ms": 49.974,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How much does Noor pay for cello lessons?",
+        "group": "unanswerable",
+        "latency_ms": 49.032,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How should diagnostics be prepared before sending them to the Atlas help desk?",
+        "group": "paraphrase",
+        "latency_ms": 51.002,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How will Atlas customers hear about interruptions on their phones?",
+        "group": "paraphrase",
+        "latency_ms": 50.931,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "If locked out of the northern lodge, where should I look?",
+        "group": "paraphrase",
+        "latency_ms": 50.008,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What coffee does Mira order after noon?",
+        "group": "direct",
+        "latency_ms": 50.057,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What day do the youngest greenhouse plants get a drink?",
+        "group": "paraphrase",
+        "latency_ms": 50.001,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What digitization setting does Lin use for paper photos?",
+        "group": "paraphrase",
+        "latency_ms": 49.939,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What heats the south cabin?",
+        "group": "direct",
+        "latency_ms": 50.027,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Birch support's telephone number?",
+        "group": "unanswerable",
+        "latency_ms": 50.955,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Tony's summer commute?",
+        "group": "direct",
+        "latency_ms": 49.932,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the museum wheelchair deposit?",
+        "group": "unanswerable",
+        "latency_ms": 49.012,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the serial number of Lin's microscope?",
+        "group": "unanswerable",
+        "latency_ms": 48.947,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What must happen before Atlas logs go to support?",
+        "group": "direct",
+        "latency_ms": 54.043,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What replaces Tony's bicycle commute in cold weather?",
+        "group": "paraphrase",
+        "latency_ms": 49.086,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What resolution does Lin use to scan prints?",
+        "group": "direct",
+        "latency_ms": 94.826,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What should be attached to a Birch support request?",
+        "group": "direct",
+        "latency_ms": 51.001,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What stops the mountain shuttle?",
+        "group": "direct",
+        "latency_ms": 49.04,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What tea does Tony drink before presentations?",
+        "group": "direct",
+        "latency_ms": 49.055,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time can guests get an evening meal at Cedar?",
+        "group": "paraphrase",
+        "latency_ms": 50.906,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time does the library open on Saturdays?",
+        "group": "unanswerable",
+        "latency_ms": 49.997,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What visual evidence does the Birch help desk ask for?",
+        "group": "paraphrase",
+        "latency_ms": 51.107,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What weather stops the ferry?",
+        "group": "direct",
+        "latency_ms": 49.949,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What's the Atlas monthly archive retention period?",
+        "group": "direct",
+        "latency_ms": 50.937,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When are Mira's piano lessons?",
+        "group": "direct",
+        "latency_ms": 49.012,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "When do the boats suspend service because of lightning?",
+        "group": "paraphrase",
+        "latency_ms": 49.976,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "When do the long-term Atlas copies age out?",
+        "group": "paraphrase",
+        "latency_ms": 50.99,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch prune nightly backups?",
+        "group": "direct",
+        "latency_ms": 49.984,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch test its backups?",
+        "group": "direct",
+        "latency_ms": 50.95,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Juniper's deployment window?",
+        "group": "direct",
+        "latency_ms": 50.964,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Noor's cello lesson?",
+        "group": "direct",
+        "latency_ms": 48.983,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Orchid's deployment window?",
+        "group": "direct",
+        "latency_ms": 51.024,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is supper at Cedar Shelter?",
+        "group": "direct",
+        "latency_ms": 50.971,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is the Atlas restore drill?",
+        "group": "direct",
+        "latency_ms": 50.961,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When should the greenhouse seedlings be watered?",
+        "group": "direct",
+        "latency_ms": 49.97,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "When should we mist the greenhouse orchids?",
+        "group": "direct",
+        "latency_ms": 51.025,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where are Juniper release notes published?",
+        "group": "direct",
+        "latency_ms": 53.957,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can I borrow a museum wheelchair?",
+        "group": "direct",
+        "latency_ms": 49.06,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Where can I get the device that narrates the exhibits?",
+        "group": "paraphrase",
+        "latency_ms": 50.093,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can readers leave a novel after closing?",
+        "group": "paraphrase",
+        "latency_ms": 49.037,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where can someone read what changed in a Juniper version?",
+        "group": "paraphrase",
+        "latency_ms": 50.947,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do I return a borrowed library laptop?",
+        "group": "direct",
+        "latency_ms": 49.028,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do visitors pick up museum audio guides?",
+        "group": "direct",
+        "latency_ms": 48.986,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Juniper announce outages?",
+        "group": "direct",
+        "latency_ms": 50.999,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Lin store negatives?",
+        "group": "direct",
+        "latency_ms": 48.983,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Ravi keep concert tickets?",
+        "group": "direct",
+        "latency_ms": 52.95,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the bakery send extra loaves?",
+        "group": "direct",
+        "latency_ms": 48.955,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the kitchen send leftover frying grease?",
+        "group": "paraphrase",
+        "latency_ms": 49.009,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where is the lab microscope manual?",
+        "group": "direct",
+        "latency_ms": 49.797,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the lab telescope manual?",
+        "group": "direct",
+        "latency_ms": 49.047,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the north cabin's spare key?",
+        "group": "direct",
+        "latency_ms": 49.954,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should a Juniper user look during downtime?",
+        "group": "paraphrase",
+        "latency_ms": 50.946,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should winter coats for Cedar Shelter go?",
+        "group": "direct",
+        "latency_ms": 50.989,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where will an Orchid employee see their train fare paid back?",
+        "group": "paraphrase",
+        "latency_ms": 50.972,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which afternoon can Orchid ship a new build?",
+        "group": "paraphrase",
+        "latency_ms": 51.05,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which bank processes Juniper travel refunds?",
+        "group": "unanswerable",
+        "latency_ms": 51.037,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which brand of earplugs does Ravi buy?",
+        "group": "unanswerable",
+        "latency_ms": 49.862,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which cabin burns logs to stay warm?",
+        "group": "paraphrase",
+        "latency_ms": 54.057,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which charity gets the bread that didn't sell?",
+        "group": "paraphrase",
+        "latency_ms": 50.009,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which door takes donations of warm outerwear?",
+        "group": "paraphrase",
+        "latency_ms": 49.049,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains instructions for the lab's magnifying instrument?",
+        "group": "paraphrase",
+        "latency_ms": 49.947,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains the stargazing instrument's instructions?",
+        "group": "paraphrase",
+        "latency_ms": 49.952,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drink does Tony choose before giving a talk?",
+        "group": "paraphrase",
+        "latency_ms": 48.99,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which entrance provides museum mobility equipment?",
+        "group": "paraphrase",
+        "latency_ms": 50.031,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which evening does Noor practice a bowed instrument?",
+        "group": "paraphrase",
+        "latency_ms": 48.966,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which folder holds Ravi's gig stubs?",
+        "group": "paraphrase",
+        "latency_ms": 48.991,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which greenhouse flowers get sprayed on Thursday?",
+        "group": "paraphrase",
+        "latency_ms": 49.937,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which ingredient is unsafe for Noor?",
+        "group": "direct",
+        "latency_ms": 49.031,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which lodge uses electricity to move heat indoors?",
+        "group": "paraphrase",
+        "latency_ms": 49.005,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Which month do we rehearse bringing Atlas back?",
+        "group": "paraphrase",
+        "latency_ms": 50.981,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which month is reserved for Birch disaster recovery practice?",
+        "group": "paraphrase",
+        "latency_ms": 51.022,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which morning is set aside for shipping Juniper changes?",
+        "group": "paraphrase",
+        "latency_ms": 51.003,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which nut is unsafe for Tony?",
+        "group": "direct",
+        "latency_ms": 49.983,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which road condition cancels the bus over the pass?",
+        "group": "paraphrase",
+        "latency_ms": 49.045,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Who approved the Atlas monthly archive budget?",
+        "group": "unanswerable",
+        "latency_ms": 50.914,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who blocks loud music at live performances?",
+        "group": "paraphrase",
+        "latency_ms": 49.961,
+        "rank": 1,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Who can let guests into the southern lodge if they lose their key?",
+        "group": "paraphrase",
+        "latency_ms": 49.043,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who cannot safely eat groundnuts?",
+        "group": "paraphrase",
+        "latency_ms": 48.897,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Who crosses the water to get to work at the end of the week?",
+        "group": "paraphrase",
+        "latency_ms": 49.982,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who holds the south cabin's backup key?",
+        "group": "direct",
+        "latency_ms": 49.999,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who practices the keyboard before lunch on Sundays?",
+        "group": "paraphrase",
+        "latency_ms": 50.008,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who takes the bakery's used oil?",
+        "group": "direct",
+        "latency_ms": 49.898,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      }
+    ]
+  },
+  "concurrent_new": {
+    "queries": 100,
+    "workers": 4,
+    "errors": 0,
+    "provider_batches": 100,
+    "embedding_fallbacks": 0,
+    "top1": 86,
+    "top5": 89,
+    "mrr5": 0.97,
+    "empty_on_unanswerable": 0,
+    "p50_ms": 193.4655,
+    "p95_ms": 260.469,
+    "queries_per_second": 19.73,
+    "samples": [
+      {
+        "question": "Can Birch recover a three-week-old nightly copy?",
+        "group": "paraphrase",
+        "latency_ms": 224.904,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I drop the library computer in the night slot?",
+        "group": "paraphrase",
+        "latency_ms": 213.787,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can I restore last month's nightly Atlas snapshot?",
+        "group": "paraphrase",
+        "latency_ms": 202.802,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Can Noor eat tahini made from sesame seeds?",
+        "group": "paraphrase",
+        "latency_ms": 191.901,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "How are Orchid rail tickets reimbursed?",
+        "group": "direct",
+        "latency_ms": 200.382,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How do I return a library book after hours?",
+        "group": "direct",
+        "latency_ms": 178.875,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Atlas announce outages?",
+        "group": "direct",
+        "latency_ms": 223.138,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Juniper repay rail travel?",
+        "group": "direct",
+        "latency_ms": 192.987,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Lin keep undeveloped film cold?",
+        "group": "paraphrase",
+        "latency_ms": 243.583,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Mira avoid caffeine in the afternoon?",
+        "group": "paraphrase",
+        "latency_ms": 179.054,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Mira commute on Friday?",
+        "group": "direct",
+        "latency_ms": 204.09,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Ravi protect his hearing at gigs?",
+        "group": "direct",
+        "latency_ms": 199.066,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How does Tony get to work during winter?",
+        "group": "direct",
+        "latency_ms": 177.739,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does Tony travel to work when it's warm?",
+        "group": "paraphrase",
+        "latency_ms": 168.91,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How does a Juniper employee receive their train fare refund?",
+        "group": "paraphrase",
+        "latency_ms": 191.009,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How is the north cabin heated?",
+        "group": "direct",
+        "latency_ms": 179.15,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How long are nightly Atlas backups kept?",
+        "group": "direct",
+        "latency_ms": 168.156,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How many bedrooms does the north cabin have?",
+        "group": "unanswerable",
+        "latency_ms": 174.203,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How many seats are on the mountain shuttle?",
+        "group": "unanswerable",
+        "latency_ms": 170.219,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How much does Noor pay for cello lessons?",
+        "group": "unanswerable",
+        "latency_ms": 187.946,
+        "rank": null,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "How should diagnostics be prepared before sending them to the Atlas help desk?",
+        "group": "paraphrase",
+        "latency_ms": 197.09,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "How will Atlas customers hear about interruptions on their phones?",
+        "group": "paraphrase",
+        "latency_ms": 183.937,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "If locked out of the northern lodge, where should I look?",
+        "group": "paraphrase",
+        "latency_ms": 195.105,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What coffee does Mira order after noon?",
+        "group": "direct",
+        "latency_ms": 222.86,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What day do the youngest greenhouse plants get a drink?",
+        "group": "paraphrase",
+        "latency_ms": 174.968,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What digitization setting does Lin use for paper photos?",
+        "group": "paraphrase",
+        "latency_ms": 187.941,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What heats the south cabin?",
+        "group": "direct",
+        "latency_ms": 180.042,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Birch support's telephone number?",
+        "group": "unanswerable",
+        "latency_ms": 216.259,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is Tony's summer commute?",
+        "group": "direct",
+        "latency_ms": 196.155,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the museum wheelchair deposit?",
+        "group": "unanswerable",
+        "latency_ms": 187.031,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What is the serial number of Lin's microscope?",
+        "group": "unanswerable",
+        "latency_ms": 266.951,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What must happen before Atlas logs go to support?",
+        "group": "direct",
+        "latency_ms": 189.963,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What replaces Tony's bicycle commute in cold weather?",
+        "group": "paraphrase",
+        "latency_ms": 172.504,
+        "rank": 2,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What resolution does Lin use to scan prints?",
+        "group": "direct",
+        "latency_ms": 260.469,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What should be attached to a Birch support request?",
+        "group": "direct",
+        "latency_ms": 195.973,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What stops the mountain shuttle?",
+        "group": "direct",
+        "latency_ms": 191.986,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What tea does Tony drink before presentations?",
+        "group": "direct",
+        "latency_ms": 197.141,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time can guests get an evening meal at Cedar?",
+        "group": "paraphrase",
+        "latency_ms": 200.723,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What time does the library open on Saturdays?",
+        "group": "unanswerable",
+        "latency_ms": 186.038,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "What visual evidence does the Birch help desk ask for?",
+        "group": "paraphrase",
+        "latency_ms": 225.955,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "What weather stops the ferry?",
+        "group": "direct",
+        "latency_ms": 270.802,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "What's the Atlas monthly archive retention period?",
+        "group": "direct",
+        "latency_ms": 208.068,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When are Mira's piano lessons?",
+        "group": "direct",
+        "latency_ms": 206.212,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "When do the boats suspend service because of lightning?",
+        "group": "paraphrase",
+        "latency_ms": 214.948,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "When do the long-term Atlas copies age out?",
+        "group": "paraphrase",
+        "latency_ms": 185.937,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch prune nightly backups?",
+        "group": "direct",
+        "latency_ms": 197.694,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When does Birch test its backups?",
+        "group": "direct",
+        "latency_ms": 248.861,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Juniper's deployment window?",
+        "group": "direct",
+        "latency_ms": 191.009,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Noor's cello lesson?",
+        "group": "direct",
+        "latency_ms": 196.57,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is Orchid's deployment window?",
+        "group": "direct",
+        "latency_ms": 185.877,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is supper at Cedar Shelter?",
+        "group": "direct",
+        "latency_ms": 188.862,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When is the Atlas restore drill?",
+        "group": "direct",
+        "latency_ms": 187.031,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "When should the greenhouse seedlings be watered?",
+        "group": "direct",
+        "latency_ms": 191.704,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "When should we mist the greenhouse orchids?",
+        "group": "direct",
+        "latency_ms": 195.984,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where are Juniper release notes published?",
+        "group": "direct",
+        "latency_ms": 163.201,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can I borrow a museum wheelchair?",
+        "group": "direct",
+        "latency_ms": 189.976,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Where can I get the device that narrates the exhibits?",
+        "group": "paraphrase",
+        "latency_ms": 204.183,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where can readers leave a novel after closing?",
+        "group": "paraphrase",
+        "latency_ms": 227.175,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where can someone read what changed in a Juniper version?",
+        "group": "paraphrase",
+        "latency_ms": 189.972,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do I return a borrowed library laptop?",
+        "group": "direct",
+        "latency_ms": 193.944,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where do visitors pick up museum audio guides?",
+        "group": "direct",
+        "latency_ms": 198.025,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Juniper announce outages?",
+        "group": "direct",
+        "latency_ms": 179.127,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Lin store negatives?",
+        "group": "direct",
+        "latency_ms": 174.933,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does Ravi keep concert tickets?",
+        "group": "direct",
+        "latency_ms": 265.119,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the bakery send extra loaves?",
+        "group": "direct",
+        "latency_ms": 204.9,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where does the kitchen send leftover frying grease?",
+        "group": "paraphrase",
+        "latency_ms": 187.024,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Where is the lab microscope manual?",
+        "group": "direct",
+        "latency_ms": 194.85,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the lab telescope manual?",
+        "group": "direct",
+        "latency_ms": 178.973,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where is the north cabin's spare key?",
+        "group": "direct",
+        "latency_ms": 222.031,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should a Juniper user look during downtime?",
+        "group": "paraphrase",
+        "latency_ms": 190.72,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where should winter coats for Cedar Shelter go?",
+        "group": "direct",
+        "latency_ms": 215.016,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Where will an Orchid employee see their train fare paid back?",
+        "group": "paraphrase",
+        "latency_ms": 195.965,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which afternoon can Orchid ship a new build?",
+        "group": "paraphrase",
+        "latency_ms": 217.001,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which bank processes Juniper travel refunds?",
+        "group": "unanswerable",
+        "latency_ms": 173.945,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which brand of earplugs does Ravi buy?",
+        "group": "unanswerable",
+        "latency_ms": 283.945,
+        "rank": null,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Which cabin burns logs to stay warm?",
+        "group": "paraphrase",
+        "latency_ms": 204.057,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which charity gets the bread that didn't sell?",
+        "group": "paraphrase",
+        "latency_ms": 169.227,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Which door takes donations of warm outerwear?",
+        "group": "paraphrase",
+        "latency_ms": 186.965,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains instructions for the lab's magnifying instrument?",
+        "group": "paraphrase",
+        "latency_ms": 189.994,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drawer contains the stargazing instrument's instructions?",
+        "group": "paraphrase",
+        "latency_ms": 214.023,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which drink does Tony choose before giving a talk?",
+        "group": "paraphrase",
+        "latency_ms": 186.981,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which entrance provides museum mobility equipment?",
+        "group": "paraphrase",
+        "latency_ms": 178.883,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which evening does Noor practice a bowed instrument?",
+        "group": "paraphrase",
+        "latency_ms": 205.924,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which folder holds Ravi's gig stubs?",
+        "group": "paraphrase",
+        "latency_ms": 177.029,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which greenhouse flowers get sprayed on Thursday?",
+        "group": "paraphrase",
+        "latency_ms": 195.859,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which ingredient is unsafe for Noor?",
+        "group": "direct",
+        "latency_ms": 202.509,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which lodge uses electricity to move heat indoors?",
+        "group": "paraphrase",
+        "latency_ms": 185.995,
+        "rank": 1,
+        "returned": 4,
+        "error": null
+      },
+      {
+        "question": "Which month do we rehearse bringing Atlas back?",
+        "group": "paraphrase",
+        "latency_ms": 182.695,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which month is reserved for Birch disaster recovery practice?",
+        "group": "paraphrase",
+        "latency_ms": 280.545,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which morning is set aside for shipping Juniper changes?",
+        "group": "paraphrase",
+        "latency_ms": 182.952,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which nut is unsafe for Tony?",
+        "group": "direct",
+        "latency_ms": 204.049,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Which road condition cancels the bus over the pass?",
+        "group": "paraphrase",
+        "latency_ms": 218.995,
+        "rank": 1,
+        "returned": 3,
+        "error": null
+      },
+      {
+        "question": "Who approved the Atlas monthly archive budget?",
+        "group": "unanswerable",
+        "latency_ms": 191.915,
+        "rank": null,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who blocks loud music at live performances?",
+        "group": "paraphrase",
+        "latency_ms": 196.842,
+        "rank": 1,
+        "returned": 1,
+        "error": null
+      },
+      {
+        "question": "Who can let guests into the southern lodge if they lose their key?",
+        "group": "paraphrase",
+        "latency_ms": 224.153,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who cannot safely eat groundnuts?",
+        "group": "paraphrase",
+        "latency_ms": 173.84,
+        "rank": 1,
+        "returned": 2,
+        "error": null
+      },
+      {
+        "question": "Who crosses the water to get to work at the end of the week?",
+        "group": "paraphrase",
+        "latency_ms": 192.929,
+        "rank": 3,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who holds the south cabin's backup key?",
+        "group": "direct",
+        "latency_ms": 214.941,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who practices the keyboard before lunch on Sundays?",
+        "group": "paraphrase",
+        "latency_ms": 182.939,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      },
+      {
+        "question": "Who takes the bakery's used oil?",
+        "group": "direct",
+        "latency_ms": 185.279,
+        "rank": 1,
+        "returned": 5,
+        "error": null
+      }
+    ]
+  }
+}

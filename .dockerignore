@@ -1,0 +1,12 @@
+**
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/.python-version
+!backend/src/**
+!frontend/**
+**/__pycache__
+frontend/vendor/build.sh
+frontend/biome.json
+
+!LICENSE
+!docs/THIRD_PARTY_NOTICES.md

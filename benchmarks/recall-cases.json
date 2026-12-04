@@ -1,0 +1,241 @@
+{
+  "cases": [
+    {
+      "note": "Atlas nightly backups expire after fourteen days.",
+      "direct": "How long are nightly Atlas backups kept?",
+      "paraphrase": "Can I restore last month's nightly Atlas snapshot?"
+    },
+    {
+      "note": "Atlas monthly archives are kept seven years.",
+      "direct": "What's the Atlas monthly archive retention period?",
+      "paraphrase": "When do the long-term Atlas copies age out?"
+    },
+    {
+      "note": "Birch nightly backups expire after thirty days.",
+      "direct": "When does Birch prune nightly backups?",
+      "paraphrase": "Can Birch recover a three-week-old nightly copy?"
+    },
+    {
+      "note": "Atlas runs its restore drill every April.",
+      "direct": "When is the Atlas restore drill?",
+      "paraphrase": "Which month do we rehearse bringing Atlas back?"
+    },
+    {
+      "note": "Birch schedules its restore drill in September.",
+      "direct": "When does Birch test its backups?",
+      "paraphrase": "Which month is reserved for Birch disaster recovery practice?"
+    },
+    {
+      "note": "Tony takes the tram to the office in winter.",
+      "direct": "How does Tony get to work during winter?",
+      "paraphrase": "What replaces Tony's bicycle commute in cold weather?"
+    },
+    {
+      "note": "Tony cycles to the office in summer.",
+      "direct": "What is Tony's summer commute?",
+      "paraphrase": "How does Tony travel to work when it's warm?"
+    },
+    {
+      "note": "Mira commutes by ferry on Fridays.",
+      "direct": "How does Mira commute on Friday?",
+      "paraphrase": "Who crosses the water to get to work at the end of the week?"
+    },
+    {
+      "note": "Noor studies cello on Tuesday evenings.",
+      "direct": "When is Noor's cello lesson?",
+      "paraphrase": "Which evening does Noor practice a bowed instrument?"
+    },
+    {
+      "note": "Mira studies piano on Sunday mornings.",
+      "direct": "When are Mira's piano lessons?",
+      "paraphrase": "Who practices the keyboard before lunch on Sundays?"
+    },
+    {
+      "note": "The bakery sends surplus bread to Cedar Shelter.",
+      "direct": "Where does the bakery send extra loaves?",
+      "paraphrase": "Which charity gets the bread that didn't sell?"
+    },
+    {
+      "note": "The bakery sends used cooking oil to Ember Fuels.",
+      "direct": "Who takes the bakery's used oil?",
+      "paraphrase": "Where does the kitchen send leftover frying grease?"
+    },
+    {
+      "note": "Cedar Shelter accepts winter coats at the side entrance.",
+      "direct": "Where should winter coats for Cedar Shelter go?",
+      "paraphrase": "Which door takes donations of warm outerwear?"
+    },
+    {
+      "note": "Cedar Shelter serves supper at six in the evening.",
+      "direct": "When is supper at Cedar Shelter?",
+      "paraphrase": "What time can guests get an evening meal at Cedar?"
+    },
+    {
+      "note": "The north cabin uses a wood stove for heat.",
+      "direct": "How is the north cabin heated?",
+      "paraphrase": "Which cabin burns logs to stay warm?"
+    },
+    {
+      "note": "The south cabin uses an electric heat pump.",
+      "direct": "What heats the south cabin?",
+      "paraphrase": "Which lodge uses electricity to move heat indoors?"
+    },
+    {
+      "note": "The north cabin's spare key is under a blue planter.",
+      "direct": "Where is the north cabin's spare key?",
+      "paraphrase": "If locked out of the northern lodge, where should I look?"
+    },
+    {
+      "note": "The south cabin's spare key is held by the ranger.",
+      "direct": "Who holds the south cabin's backup key?",
+      "paraphrase": "Who can let guests into the southern lodge if they lose their key?"
+    },
+    {
+      "note": "Ravi wears earplugs at concerts.",
+      "direct": "How does Ravi protect his hearing at gigs?",
+      "paraphrase": "Who blocks loud music at live performances?"
+    },
+    {
+      "note": "Ravi stores his concert tickets in a green binder.",
+      "direct": "Where does Ravi keep concert tickets?",
+      "paraphrase": "Which folder holds Ravi's gig stubs?"
+    },
+    {
+      "note": "Lin keeps camera negatives in a freezer.",
+      "direct": "Where does Lin store negatives?",
+      "paraphrase": "How does Lin keep undeveloped film cold?"
+    },
+    {
+      "note": "Lin scans prints at six hundred dots per inch.",
+      "direct": "What resolution does Lin use to scan prints?",
+      "paraphrase": "What digitization setting does Lin use for paper photos?"
+    },
+    {
+      "note": "The library has a night slot for returned books.",
+      "direct": "How do I return a library book after hours?",
+      "paraphrase": "Where can readers leave a novel after closing?"
+    },
+    {
+      "note": "Library laptops must be returned at the staffed front desk.",
+      "direct": "Where do I return a borrowed library laptop?",
+      "paraphrase": "Can I drop the library computer in the night slot?"
+    },
+    {
+      "note": "Ferry crossings stop during thunderstorms.",
+      "direct": "What weather stops the ferry?",
+      "paraphrase": "When do the boats suspend service because of lightning?"
+    },
+    {
+      "note": "The mountain shuttle stops when the pass is icy.",
+      "direct": "What stops the mountain shuttle?",
+      "paraphrase": "Which road condition cancels the bus over the pass?"
+    },
+    {
+      "note": "The greenhouse seedlings are watered on Mondays.",
+      "direct": "When should the greenhouse seedlings be watered?",
+      "paraphrase": "What day do the youngest greenhouse plants get a drink?"
+    },
+    {
+      "note": "The greenhouse orchids are misted on Thursdays.",
+      "direct": "When should we mist the greenhouse orchids?",
+      "paraphrase": "Which greenhouse flowers get sprayed on Thursday?"
+    },
+    {
+      "note": "Juniper publishes release notes in the handbook.",
+      "direct": "Where are Juniper release notes published?",
+      "paraphrase": "Where can someone read what changed in a Juniper version?"
+    },
+    {
+      "note": "Juniper sends outage announcements to its status page.",
+      "direct": "Where does Juniper announce outages?",
+      "paraphrase": "Where should a Juniper user look during downtime?"
+    },
+    {
+      "note": "Atlas sends outage announcements by text message.",
+      "direct": "How does Atlas announce outages?",
+      "paraphrase": "How will Atlas customers hear about interruptions on their phones?"
+    },
+    {
+      "note": "Orchid deploys on Wednesdays after lunch.",
+      "direct": "When is Orchid's deployment window?",
+      "paraphrase": "Which afternoon can Orchid ship a new build?"
+    },
+    {
+      "note": "Juniper deploys on Fridays before lunch.",
+      "direct": "When is Juniper's deployment window?",
+      "paraphrase": "Which morning is set aside for shipping Juniper changes?"
+    },
+    {
+      "note": "Tony prefers peppermint tea before presentations.",
+      "direct": "What tea does Tony drink before presentations?",
+      "paraphrase": "Which drink does Tony choose before giving a talk?"
+    },
+    {
+      "note": "Mira orders decaf coffee after noon.",
+      "direct": "What coffee does Mira order after noon?",
+      "paraphrase": "How does Mira avoid caffeine in the afternoon?"
+    },
+    {
+      "note": "Noor avoids sesame because of an allergy.",
+      "direct": "Which ingredient is unsafe for Noor?",
+      "paraphrase": "Can Noor eat tahini made from sesame seeds?"
+    },
+    {
+      "note": "Tony avoids peanuts because of an allergy.",
+      "direct": "Which nut is unsafe for Tony?",
+      "paraphrase": "Who cannot safely eat groundnuts?"
+    },
+    {
+      "note": "Orchid reimburses rail tickets through payroll.",
+      "direct": "How are Orchid rail tickets reimbursed?",
+      "paraphrase": "Where will an Orchid employee see their train fare paid back?"
+    },
+    {
+      "note": "Juniper reimburses rail tickets with a bank transfer.",
+      "direct": "How does Juniper repay rail travel?",
+      "paraphrase": "How does a Juniper employee receive their train fare refund?"
+    },
+    {
+      "note": "Atlas logs must be redacted before sharing with support.",
+      "direct": "What must happen before Atlas logs go to support?",
+      "paraphrase": "How should diagnostics be prepared before sending them to the Atlas help desk?"
+    },
+    {
+      "note": "Birch support requests require a screenshot of the error.",
+      "direct": "What should be attached to a Birch support request?",
+      "paraphrase": "What visual evidence does the Birch help desk ask for?"
+    },
+    {
+      "note": "The museum's audio guides are collected at reception.",
+      "direct": "Where do visitors pick up museum audio guides?",
+      "paraphrase": "Where can I get the device that narrates the exhibits?"
+    },
+    {
+      "note": "The museum lends wheelchairs at the east gate.",
+      "direct": "Where can I borrow a museum wheelchair?",
+      "paraphrase": "Which entrance provides museum mobility equipment?"
+    },
+    {
+      "note": "Lin keeps the lab microscope manual in drawer eight.",
+      "direct": "Where is the lab microscope manual?",
+      "paraphrase": "Which drawer contains instructions for the lab's magnifying instrument?"
+    },
+    {
+      "note": "Lin keeps the lab telescope manual in drawer three.",
+      "direct": "Where is the lab telescope manual?",
+      "paraphrase": "Which drawer contains the stargazing instrument's instructions?"
+    }
+  ],
+  "unanswerable": [
+    "How much does Noor pay for cello lessons?",
+    "Which brand of earplugs does Ravi buy?",
+    "How many seats are on the mountain shuttle?",
+    "What is the museum wheelchair deposit?",
+    "Who approved the Atlas monthly archive budget?",
+    "What is Birch support's telephone number?",
+    "What time does the library open on Saturdays?",
+    "What is the serial number of Lin's microscope?",
+    "Which bank processes Juniper travel refunds?",
+    "How many bedrooms does the north cabin have?"
+  ]
+}
