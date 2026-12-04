@@ -265,6 +265,7 @@
   .who b { display: block; color: var(--text); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who span { display: block; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who .mode { margin-top: 2px; white-space: normal; line-height: 1.35; }
+  .menu-version { padding: 8px 10px 4px; font-size: 11px; color: var(--muted); }
   .menu-group { display: grid; gap: 1px; padding: 4px 0; border-top: 1px solid var(--line); }
   .row-label { display: inline-flex; align-items: center; gap: 10px; }
   .mi { flex: none; color: var(--muted); transition: color .15s; }
@@ -633,6 +634,7 @@
       <div class="menu-group" id="signout-group" hidden>
         <button class="menu-action danger" id="signout"><span class="row-label"><svg class="mi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>Sign out</span></button>
       </div>
+      <div class="menu-version" id="version" hidden></div>
     </div>
   </div>
 </div>

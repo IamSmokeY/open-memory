@@ -29,6 +29,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Records the deploy on the repository's Deployments page; a dry run records nothing.
+    environment:
+      name: ${{ !inputs.dry_run && 'production' || '' }}
+      url: https://${{ vars.GCP_PROJECT_ID }}.web.app
     steps:
       - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
         with:
@@ -42,7 +46,8 @@ jobs:
       - name: Build the image
         run: |
           echo "IMG=${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
-          docker build -t "${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" .
+          docker build --build-arg VERSION="$(git rev-parse --short HEAD)" \
+            -t "${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" .
       - name: Check cloud access
         run: |
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet

@@ -92,6 +92,7 @@ async def test_page_logo_and_local_mode(tmp_path):
             "firebase": None,
             "signed_in": True,
             "profile": None,
+            "version": "dev",
         }
         graph = (await c.get("/api/graph")).json()
         assert {n["id"] for n in graph["nodes"]} >= {"root", "me"}
@@ -143,7 +144,7 @@ async def test_mcp_over_http_shares_the_store(tmp_path):
 async def test_health(tmp_path):
     _, app = make(tmp_path, firebase=FIREBASE)
     async with client(app) as c:
-        assert (await c.get("/health")).json() == {"status": "ok", "database": "ok"}
+        assert (await c.get("/health")).json() == {"status": "ok", "database": "ok", "version": "dev"}
         assert (await c.head("/health")).status_code == 200
 
 

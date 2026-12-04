@@ -65,6 +65,10 @@ branch, and it builds the image, updates the Cloud Run service and deploys
 Hosting. Tick **dry_run** to build and check access without deploying. It
 changes only the image, so the service keeps its secrets and settings.
 
+Each deploy is listed on the repository's Deployments page. The image records
+the commit it was built from: `/health` returns it as `version`, and the
+viewer shows it at the bottom of the account menu.
+
 It signs in with Workload Identity Federation, so no key is stored in GitHub.
 Set these repository variables (Settings → Secrets and variables → Actions →
 Variables):

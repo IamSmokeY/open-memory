@@ -2513,6 +2513,10 @@ function start() {
     me = await (await fetch("/api/me")).json();
   } catch {}
   authEnabled = Boolean(me.auth_enabled);
+  if (me.version) {
+    $("version").textContent = `Open Memory · ${me.version}`;
+    $("version").hidden = false;
+  }
   if (!authEnabled) pickedClient = "claude-code";
   renderAccount(me);
   const connecting = location.pathname === "/connect" ? new URLSearchParams(location.search).get("request") : null;

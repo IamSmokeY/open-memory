@@ -30,6 +30,11 @@ def database_target(cli_value: str | None = None) -> str:
     return cli_value or os.environ.get("OPEN_MEMORY_DATABASE_URL") or os.environ.get("OPEN_MEMORY_DB") or DEFAULT_DB
 
 
+def version() -> str:
+    """The commit this build was made from; the Docker build sets it."""
+    return os.environ.get("OPEN_MEMORY_VERSION") or "dev"
+
+
 def frontend_dir() -> Path:
     path = Path(os.environ.get("OPEN_MEMORY_FRONTEND_DIR") or REPO_FRONTEND).expanduser()
     if not (path / "index.html").is_file():

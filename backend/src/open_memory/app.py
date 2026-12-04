@@ -32,7 +32,7 @@ from starlette.routing import Route
 from starlette.staticfiles import StaticFiles
 
 from .auth import COOKIE, SESSION_DAYS, SignInError, ViewerAuth
-from .config import database_target, frontend_dir, load_env_file
+from .config import database_target, frontend_dir, load_env_file, version
 from .db import describe, open_database
 from .embeddings import embedder_from_env
 from .oauth import MAX_CLIENT_NAME, SCOPE, MemoryOAuthProvider
@@ -295,7 +295,7 @@ def create_app(
         except Exception as exc:  # any failure here means "not healthy"
             log.warning("health check failed: %s", exc)  # details in the log, not to the public
             return JSONResponse({"status": "error", "database": "unreachable"}, status_code=503, headers=NO_STORE)
-        return JSONResponse({"status": "ok", "database": "ok"}, headers=NO_STORE)
+        return JSONResponse({"status": "ok", "database": "ok", "version": version()}, headers=NO_STORE)
 
     @app.get("/api/me", tags=["auth"])
     async def me(request: Request) -> dict:
@@ -305,6 +305,7 @@ def create_app(
             "firebase": auth.firebase_config,
             "signed_in": not auth.enabled or profile is not None,
             "profile": profile,
+            "version": version(),
         }
 
     @app.post("/api/session", tags=["auth"])
