@@ -137,6 +137,8 @@ const esc = (s) =>
 const $ = (id) => document.getElementById(id);
 const endId = (end) => (typeof end === "object" ? end.id : end);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrow = matchMedia("(max-width: 900px)"); // little room: the feed stays closed until asked for
+const phone = matchMedia("(max-width: 640px)"); // the feed is a bottom sheet
 const now = () => performance.now();
 
 function ago(iso) {
@@ -188,6 +190,28 @@ const ringTexture = spriteTexture((g) => {
 });
 const noRaycast = () => {};
 
+// A fingertip is far bigger than a dot. On a touch screen a tap counts for the nearest dot within
+// HIT_PX of it, or for a name under the finger. These hits rank by how far the tap is from the dot
+// as drawn (in thousandths of a pixel, so they always come ahead of links), not by depth.
+const touch = matchMedia("(pointer: coarse)").matches;
+const HIT_PX = 20;
+const NAME_HIT = 0.01; // a name ranks like a dot 10px from the tap
+const hitCentre = new THREE.Vector3();
+function touchDot(raycaster, hits) {
+  const { hit, r, ppu } = this.userData;
+  if (!hit || !this.parent.visible) return;
+  const off = raycaster.ray.distanceToPoint(this.getWorldPosition(hitCentre));
+  if (off > hit) return;
+  const px = (Math.max(0, off - r) + off / 1000) * ppu; // inside the dot counts as on it; the centre breaks ties
+  hits.push({ distance: px * 0.001, point: hitCentre.clone(), object: this });
+}
+function touchName(raycaster, hits) {
+  if (!this.visible || this.material.opacity < 0.5 || !this.parent.parent.visible) return; // not the dimmed ones
+  const found = [];
+  THREE.Sprite.prototype.raycast.call(this, raycaster, found);
+  if (found.length) hits.push({ ...found[0], distance: NAME_HIT });
+}
+
 //  State
 
 const all = new Map();
@@ -207,7 +231,7 @@ const arrivals = new Map(); // id -> the colour of the app that just saved it, p
 let wave = null; // the theme wave in progress, if any
 const viewOffset = { x: 0, y: 0 }; // how far the picture is slid to sit between the panels
 
-const focusId = () => hoverId ?? selectedId;
+const focusId = () => hoverId ?? (all.has(selectedId) ? selectedId : null); // an undrawn memory lights nothing
 let filterIds = null; // what the feed filter picks out, lit in the graph while nothing else is in focus
 const inFocus = (id) => {
   const f = focusId();
@@ -250,13 +274,14 @@ const Graph = new ForceGraph3D($("graph"), { controlType: "orbit", rendererConfi
   .linkDirectionalArrowLength((l) => (bothRevealed(l) && touches(l) ? 3.2 : 0))
   .linkDirectionalArrowRelPos(1)
   .linkDirectionalArrowColor(() => T.linkHi)
-  .linkDirectionalParticles((l) => (!bothRevealed(l) ? 0 : touches(l) ? 4 : l.__fresh ? 2 : 0))
+  .linkDirectionalParticles((l) => (reduceMotion || !bothRevealed(l) ? 0 : touches(l) ? 4 : l.__fresh ? 2 : 0))
   .linkDirectionalParticleWidth(1.6)
   .linkDirectionalParticleSpeed(0.006)
   .linkDirectionalParticleColor(() => T.particle)
-  .enableNodeDrag(true)
+  .enableNodeDrag(!touch) // a finger near a dot should turn the graph, not pull the dot
   .cooldownTicks(200)
   .onNodeHover((n) => {
+    if (touch) return; // nothing hovers on a touch screen; the last tap would stay lit
     const id = n?.id ?? null;
     if (id === hoverId) return;
     hoverId = id;
@@ -268,22 +293,32 @@ const Graph = new ForceGraph3D($("graph"), { controlType: "orbit", rendererConfi
   })
   .onNodeClick((n) => select(n.id, true))
   .onLinkClick((l) => select(endId(l.source), true))
-  .onBackgroundClick(() => closePanel());
+  .onBackgroundClick(() => {
+    if (narrow.matches) setRail(false);
+    closePanel();
+  });
 
 Graph.d3Force("charge").strength(-170);
 Graph.d3VelocityDecay(0.55);
+// Gravity squashes the cloud to the screen's shape: flat on wide screens, tall and narrow on phones.
+// Set when the scene is built, so an on-screen keyboard resizing the window can't reshape it.
+let squash = { y: 3.5, xz: 1 };
+function shapeToScreen() {
+  const t = Math.min(1, Math.max(0, innerHeight / innerWidth - 0.8)); // 0 wide … 1 phone
+  squash = { y: 3.5 * (0.45 / 3.5) ** t, xz: 6 ** t };
+}
 Graph.d3Force(
   "gravity",
   (() => {
     let nodes = [];
     const force = (alpha) => {
       const k = 0.015 * alpha;
-      // Compress vertically to fit wide screens.
-      const ky = k * 3.5;
+      const ky = k * squash.y,
+        kxz = k * squash.xz;
       for (const n of nodes) {
-        n.vx -= n.x * k;
+        n.vx -= n.x * kxz;
         n.vy -= n.y * ky;
-        n.vz -= n.z * k;
+        n.vz -= n.z * kxz;
       }
     };
     force.initialize = (ns) => {
@@ -415,6 +450,7 @@ function makeNode(n) {
     sphereGeometry(r),
     new THREE.MeshLambertMaterial({ color: new THREE.Color(n.color), transparent: true, opacity: 1 }),
   );
+  if (touch) sphere.raycast = touchDot;
   group.add(sphere);
   n.__o = { group, sphere, halo: null, ring: null, label: null };
   n.__c ??= { color: new THREE.Color(n.color), halo: 0, label: 0, grow: 1 };
@@ -464,7 +500,7 @@ function addExtras(n) {
   label.material.depthTest = false; // never hidden behind a node
   label.renderOrder = 1000; // after the links, which draw late too
   label.material.opacity = 0;
-  label.raycast = noRaycast;
+  label.raycast = touch ? touchName : noRaycast;
   label.center.set(0.5, 1); // hangs below its anchor
   const holder = new THREE.Group();
   holder.add(label);
@@ -604,6 +640,7 @@ let lastFreshSweep = 0;
       : 0;
     const vis = c.grow * Math.max(1, minPx / (n.__r0 * c.grow * ppu));
     o.sphere.scale.setScalar(vis);
+    if (touch) Object.assign(o.sphere.userData, { r: n.__r0 * vis, hit: Math.max(n.__r0 * vis, HIT_PX / ppu), ppu });
     if (o.label) {
       const want = !bigNow ? 0 : n.__landmark ? (LABEL_PX[n.group] ?? LABEL_PX.entity) : NEAR_LABEL_PX;
       const s = Math.max(1, want / (o.label.textHeight * ppu));
@@ -617,7 +654,7 @@ let lastFreshSweep = 0;
       const beats = n.__beats ?? 1;
       const q = (t - n.__pulse) / (700 * beats);
       if (q >= 1) for (const k of ["__pulse", "__beats", "__pulseColor"]) delete n[k];
-      else pulse = Math.abs(Math.sin(q * Math.PI * beats)) * 0.9;
+      else pulse = reduceMotion ? 0.5 : Math.abs(Math.sin(q * Math.PI * beats)) * 0.9;
     }
     o.halo.material.opacity = Math.min(1, c.halo * fade + pulse);
     o.halo.scale.setScalar(n.__r0 * vis * (n.group === "core" ? 7 : 4.5) * (1 + pulse * 0.8));
@@ -835,6 +872,7 @@ function finishBuild() {
 function build() {
   clearTimeout(pumpTimer);
   pumpTimer = null;
+  shapeToScreen();
   for (const n of all.values()) {
     for (const k of ["x", "y", "z", "vx", "vy", "vz", "fx", "fy", "fz", "__held", "__born", "__dying"]) delete n[k];
   }
@@ -998,8 +1036,8 @@ function apply() {
   $("stats").hidden = !data.truncated;
   $("stats").textContent = data.truncated ? `Showing the newest ${data.nodes.length.toLocaleString()}` : "";
   if (selectedId) {
-    if (all.has(selectedId) && !removed.includes(selectedId)) select(selectedId, false, false);
-    else closePanel();
+    if (removed.includes(selectedId)) closePanel();
+    else select(selectedId, false, false);
   }
 }
 
@@ -1104,6 +1142,7 @@ function renderFeedFilters() {
   $("feed-filters").innerHTML = on
     ? `<button class="chip on" id="clear-about" title="Show all again">${esc(on)} <span aria-hidden="true">✕</span></button>`
     : "";
+  $("rail").classList.toggle("filtered", !!on);
   if (on) $("clear-about").onclick = () => setFeedFilter({ about: null, by: null });
 }
 
@@ -1111,6 +1150,7 @@ function wireGo(root) {
   for (const b of root.querySelectorAll("[data-go]")) {
     b.onclick = () => select(b.dataset.go, true);
     b.onmouseenter = () => {
+      if (touch) return; // a tap fakes this and never the leave
       hoverId = b.dataset.go;
       retarget();
     };
@@ -1139,7 +1179,7 @@ function renderFeed() {
             `<span class="about-link" role="link" tabindex="0" data-about="${esc(a.id)}" data-label="${esc(a.label)}" data-type="${esc(a.type ?? "")}">${esc(a.label)}</span>`,
         )
         .join(", ");
-      const text = (n.excerpt || n.label).trim();
+      const text = ((phone.matches ? n.label : n.excerpt) || n.label).trim(); // a phone has room for the title only
       const cardText = n.type === "insight" ? withoutGuessTag(text) : text;
       return `<button class="card${freshIds.has(n.id) ? " fresh" : ""}" data-go="${esc(n.id)}" title="${esc(cardText)}">
       <span class="s">${esc(cardText)}</span>
@@ -1184,10 +1224,17 @@ $("recent").addEventListener(
   { passive: true },
 );
 
+function setRail(open) {
+  $("rail").classList.toggle("collapsed", !open);
+  $("rail-toggle").setAttribute("aria-expanded", open);
+}
 $("rail-toggle").onclick = () => {
-  const collapsed = $("rail").classList.toggle("collapsed");
-  $("rail-toggle").setAttribute("aria-expanded", !collapsed);
+  const open = $("rail").classList.contains("collapsed");
+  setRail(open);
+  if (open && narrow.matches) closePanel(); // no room for both
 };
+setRail(!narrow.matches);
+narrow.addEventListener("change", () => setRail(!narrow.matches));
 
 //  Selection
 
@@ -1197,10 +1244,13 @@ function flyTo(n) {
   const group = [n.id, ...(adjacency.get(n.id) || [])]
     .map((id) => all.get(id))
     .filter((x) => x && revealed.has(x.id) && x.x !== undefined);
-  const c = group.reduce(
-    (a, x) => ({ x: a.x + x.x / group.length, y: a.y + x.y / group.length, z: a.z + x.z / group.length }),
-    { x: 0, y: 0, z: 0 },
-  );
+  // On a phone the sheet leaves little room: centre the node itself, not its neighbourhood.
+  const c = phone.matches
+    ? { x: n.x, y: n.y, z: n.z }
+    : group.reduce(
+        (a, x) => ({ x: a.x + x.x / group.length, y: a.y + x.y / group.length, z: a.z + x.z / group.length }),
+        { x: 0, y: 0, z: 0 },
+      );
   const radius = Math.max(...group.map((x) => Math.hypot(x.x - c.x, x.y - c.y, x.z - c.z)), 1);
   const cam = Graph.camera().position;
   const dir = new THREE.Vector3(cam.x - c.x, cam.y - c.y, cam.z - c.z);
@@ -1216,15 +1266,16 @@ function replay(el) {
 }
 
 async function select(id, fly, animate = true) {
-  const node = all.get(id);
-  if (!node) return;
+  const node = all.get(id); // absent when the graph holds only the newest memories
   const switching = selectedId !== id;
   selectedId = id;
+  if (narrow.matches) setRail(false); // make room for the panel
   stopDrift();
   retarget();
-  if (fly) flyTo(node);
+  if (fly && node) flyTo(node);
 
   const res = await fetch(`/api/node/${encodeURIComponent(id)}`);
+  if (res.status === 404 && !node && selectedId === id) closePanel(); // nothing to show
   if (!res.ok || selectedId !== id) return;
   const n = await res.json();
   const color = COLOR[groupOf(n)];
@@ -1296,7 +1347,9 @@ async function select(id, fly, animate = true) {
     ? `<p class="note">Replaced by a newer memory: <button class="link" data-go="${esc(endId(newer.source))}">${esc(all.get(endId(newer.source))?.label ?? "open it")}</button></p>`
     : staleBasis
       ? `<p class="note">A memory this insight is based on was replaced, so it may be out of date.</p>`
-      : "";
+      : !node && known.truncated
+        ? `<p class="note">Not drawn in the graph, which shows only your newest memories.</p>`
+        : "";
 
   $("p-body").innerHTML = `
     ${note}
@@ -1317,6 +1370,7 @@ async function select(id, fly, animate = true) {
       ${props ? `<pre class="props">${esc(JSON.stringify(props, null, 2))}</pre>` : ""}
     </details>`;
   wireGo($("p-body"));
+  if (switching) $("p-body").scrollTop = 0;
   if (animate && switching) {
     replay($("p-head"));
     replay($("p-body"));
@@ -1328,13 +1382,15 @@ function closePanel() {
   if (!selectedId && !$("panel").classList.contains("open")) return;
   selectedId = null;
   hoverId = null;
-  $("panel").classList.remove("open");
+  $("panel").classList.remove("open", "tall");
+  $("grip").setAttribute("aria-expanded", false);
   retarget();
   stopDrift();
   fitAll(1000);
   resumeDriftLater(1300);
 }
 $("close").onclick = closePanel;
+$("grip").onclick = () => $("grip").setAttribute("aria-expanded", $("panel").classList.toggle("tall"));
 
 //  Search
 
@@ -1391,6 +1447,7 @@ function renderResults() {
       pick(+b.dataset.i);
     };
     b.onmouseenter = () => {
+      if (touch) return;
       hoverId = results[+b.dataset.i]?.id ?? null;
       retarget();
     };
@@ -1406,6 +1463,21 @@ function pick(i) {
   hoverId = null;
   select(r.id, true);
 }
+
+const longPlaceholder = $("q").placeholder; // doesn't fit on a phone
+const placeholder = () => {
+  $("q").placeholder = phone.matches ? "Search" : longPlaceholder;
+};
+placeholder();
+phone.addEventListener("change", () => {
+  placeholder();
+  renderFeed(); // cards lead with the title on a phone
+});
+// The on-screen keyboard shrinks what is visible, not the page: keep the results above it.
+visualViewport?.addEventListener("resize", () => {
+  const visible = visualViewport.height * visualViewport.scale; // pinch zoom is not a keyboard
+  $("results").style.maxHeight = phone.matches ? `${Math.max(120, Math.round(visible) - 72)}px` : "";
+});
 
 $("q").addEventListener("input", async () => {
   const q = $("q").value.trim();
@@ -1425,7 +1497,7 @@ $("q").addEventListener("input", async () => {
     const server = (await res.json()).nodes;
     const seen = new Set(server.map((r) => r.id));
     results = [...server, ...results.filter((r) => !seen.has(r.id))].slice(0, 12);
-    renderResults();
+    if (document.activeElement === $("q")) renderResults(); // a late reply must not reopen the list
   } catch {}
 });
 $("q").addEventListener("keydown", (e) => {
@@ -1665,8 +1737,9 @@ function visibleArea() {
     if (side === "top") area.top = Math.max(area.top, b.bottom);
     if (side === "bottom") area.bottom = Math.min(area.bottom, b.top);
   };
-  if (!$("rail").classList.contains("collapsed")) take("#rail", "left");
-  if ($("panel").classList.contains("open")) take("#panel", "right");
+  if (!$("rail").classList.contains("collapsed")) take("#rail", phone.matches ? "bottom" : "left");
+  const panel = $("panel").classList; // a tall sheet covers the graph, leaving nothing to fit into
+  if (panel.contains("open") && !panel.contains("tall")) take("#panel", phone.matches ? "bottom" : "right");
   take(".top", "top");
   take(".bottom", "bottom");
   const pad = 18;
@@ -1747,7 +1820,7 @@ function rebuild() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.target === $("q")) return;
+  if (e.target.closest?.("input, textarea, select, [contenteditable]")) return; // typing, not a shortcut
   if (e.key === "/") {
     e.preventDefault();
     $("q").focus();
