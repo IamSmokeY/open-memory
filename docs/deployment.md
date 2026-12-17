@@ -36,7 +36,7 @@ gcloud iam service-accounts create open-memory-run --project "$PROJECT_ID"
 printf '%s' 'postgresql://…' | gcloud secrets create database-url --project "$PROJECT_ID" --data-file=-
 gcloud secrets add-iam-policy-binding database-url --project "$PROJECT_ID" \
   --member serviceAccount:open-memory-run@${PROJECT_ID}.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor
-# the same for openai-api-key
+# the same for openai-api-key, and for anthropic-api-key if you want summaries
 
 # each release: build, push, deploy
 IMG=${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)
@@ -48,6 +48,7 @@ gcloud run deploy open-memory --project "$PROJECT_ID" --image $IMG --region "$RE
 bash ops/deploy-hosting.sh "$PROJECT_ID"
 # after turning embeddings on: give existing memories their vectors
 OPENAI_API_KEY=… OPEN_MEMORY_DATABASE_URL=… uv run --project backend open-memory-backfill
+# to turn summaries on: add ANTHROPIC_API_KEY=anthropic-api-key:latest to --set-secrets above
 ```
 
 Run the image locally the same way: `docker build -t open-memory .` then

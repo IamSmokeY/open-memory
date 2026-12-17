@@ -1033,6 +1033,7 @@ function apply() {
 
   if (feed.about || feed.by) lightFilter(); // new memories may fall under it
   refreshFeedSoon();
+  showFeedSummary();
   $("stats").hidden = !data.truncated;
   $("stats").textContent = data.truncated ? `Showing the newest ${data.nodes.length.toLocaleString()}` : "";
   if (selectedId) {
@@ -1114,6 +1115,7 @@ const refreshFeedSoon = () => {
 
 function setFeedFilter(change) {
   Object.assign(feed, change);
+  showFeedSummary();
   lightFilter();
   loadFeedTop(false).catch(() => {});
 }
@@ -1351,8 +1353,10 @@ async function select(id, fly, animate = true) {
         ? `<p class="note">Not drawn in the graph, which shows only your newest memories.</p>`
         : "";
 
+  const subject = n.kind === "entity";
   $("p-body").innerHTML = `
     ${note}
+    ${subject ? `<div class="sum" id="p-sum" hidden></div>` : ""}
     ${n.content ? `<div class="content">${esc(n.content)}</div>` : n.summary ? `<p class="summary">${esc(n.summary)}</p>` : ""}
     ${n.content && n.summary ? `<p class="summary">${esc(n.summary)}</p>` : ""}
     ${n.aliases?.length ? `<div><h3>Also known as</h3><div class="aliases">${n.aliases.map((a) => `<span class="tag">${esc(a)}</span>`).join("")}</div></div>` : ""}
@@ -1370,6 +1374,7 @@ async function select(id, fly, animate = true) {
       ${props ? `<pre class="props">${esc(JSON.stringify(props, null, 2))}</pre>` : ""}
     </details>`;
   wireGo($("p-body"));
+  panelSummary.show(subject ? { subject: id } : null);
   if (switching) $("p-body").scrollTop = 0;
   if (animate && switching) {
     replay($("p-head"));
@@ -1383,6 +1388,7 @@ function closePanel() {
   selectedId = null;
   hoverId = null;
   $("panel").classList.remove("open", "tall");
+  panelSummary.show(null);
   $("grip").setAttribute("aria-expanded", false);
   retarget();
   stopDrift();
@@ -1391,6 +1397,144 @@ function closePanel() {
 }
 $("close").onclick = closePanel;
 $("grip").onclick = () => $("grip").setAttribute("aria-expanded", $("panel").classList.toggle("tall"));
+
+//  Summaries: a few sentences about one subject or a stretch of days
+
+const RANGES = [
+  ["today", "Today"],
+  ["week", "This week"],
+  ["7d", "Last 7 days"],
+  ["30d", "Last 30 days"],
+];
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+// One summary on screen: read whenever shown, written only when asked for.
+function summaryBox(find, { heading = () => "", least = 1, always = false } = {}) {
+  let of = null;
+  let data = null;
+  let error = "";
+  let reads = 0;
+  let writing = ""; // the key being written, which may no longer be the one shown
+  const query = () => ({ ...(of.subject ? { subject: of.subject } : { range: of.range }), tz: zone });
+  const key = () => (of ? (of.subject ?? `range:${of.range}`) : "");
+
+  function draw() {
+    const el = find();
+    if (!el) return;
+    const show = !!of && (data ? data.available && (always || !!data.text || data.memories >= least) : always);
+    el.hidden = !show;
+    if (!show) {
+      el.replaceChildren(); // nothing stays in the page once it's hidden
+      return;
+    }
+    const busy = writing === key();
+    const foot = busy
+      ? "<span>Writing a summary…</span>"
+      : error
+        ? `<span>${esc(error)}</span><button class="link" data-sum>Try again</button>`
+        : !data
+          ? ""
+          : !data.memories
+            ? "<span>Nothing saved in this time.</span>"
+            : !data.text
+              ? `<button class="link" data-sum>Summarise</button>`
+              : data.stale
+                ? `<span class="badge">Out of date</span><button class="link" data-sum>Refresh</button>`
+                : "";
+    const focused = el.contains(document.activeElement) ? document.activeElement.id : "";
+    el.setAttribute("aria-busy", busy);
+    el.innerHTML = `${heading(of)}${data?.text ? `<p class="summary">${esc(data.text)}</p>` : ""}${
+      foot ? `<div class="sum-foot">${foot}</div>` : ""
+    }`;
+    if (focused) $(focused)?.focus();
+    el.onclick = (e) => {
+      if (e.target.closest("[data-sum]")) write();
+    };
+  }
+
+  async function load() {
+    if (!of) return;
+    const mine = ++reads;
+    const res = await fetch(`/api/summary?${new URLSearchParams(query())}`).catch(() => null);
+    if (res?.status === 401) return location.reload(); // session ended: back to sign-in
+    const out = res?.ok ? await res.json().catch(() => null) : null;
+    if (mine !== reads) return; // a newer read is on its way
+    if (out) {
+      data = out;
+      error = "";
+    } else if (data?.text) {
+      data = null; // can't confirm it's still there: don't keep showing it
+    }
+    draw();
+  }
+
+  async function write() {
+    if (!of || writing) return;
+    const mine = key();
+    writing = mine;
+    error = "";
+    draw();
+    let out = null;
+    let res = null;
+    try {
+      res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(query()),
+      });
+      out = await res.json().catch(() => null);
+    } catch {}
+    if (res?.status === 401) return location.reload();
+    writing = "";
+    if (key() !== mine) return draw(); // something else is shown now
+    if (res?.ok && out) data = out;
+    else error = typeof out?.detail === "string" ? out.detail : "The summary couldn't be written just now.";
+    draw();
+    return load(); // whatever changed meanwhile
+  }
+
+  return {
+    show(next) {
+      const before = key();
+      of = next;
+      if (key() !== before) {
+        data = null;
+        error = "";
+        reads++;
+      }
+      draw();
+      return load();
+    },
+  };
+}
+
+const panelSummary = summaryBox(() => $("p-sum"), { least: 2 });
+
+const savedRange = () => {
+  try {
+    return RANGES.some(([key]) => key === localStorage.om_range) ? localStorage.om_range : "today";
+  } catch {
+    return "today";
+  }
+};
+// A filtered feed shows part of a range, so the range's summary steps aside.
+const showFeedSummary = () => feedSummary.show(feed.about || feed.by ? null : { range: savedRange() }).catch(() => {});
+const feedSummary = summaryBox(() => $("feed-summary"), {
+  always: true,
+  heading: (of) =>
+    `<label class="sum-pick"><select id="sum-range" aria-label="Summary of">${RANGES.map(
+      ([key, name]) => `<option value="${key}"${key === of.range ? " selected" : ""}>${name}</option>`,
+    ).join(
+      "",
+    )}</select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`,
+});
+$("feed-summary").onchange = (e) => {
+  if (e.target.id !== "sum-range") return;
+  try {
+    localStorage.om_range = e.target.value;
+  } catch {}
+  showFeedSummary();
+};
 
 //  Search
 
@@ -1530,12 +1674,17 @@ $("q").addEventListener("focus", renderResults);
 
 // Poll while visible: Firebase Hosting buffers streams, and idle streams prevent scale-to-zero.
 let checking = false;
+let shownDay = new Date().toDateString();
 async function checkChanges() {
   if (document.hidden || checking) return;
   checking = true;
   try {
     await loadChanges();
     $("offline").hidden = true;
+    if (shownDay !== new Date().toDateString()) {
+      shownDay = new Date().toDateString(); // a new day: "today" and the other ranges moved on
+      showFeedSummary();
+    }
   } catch {
     $("offline").hidden = false;
   } finally {

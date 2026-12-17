@@ -20,6 +20,16 @@ from typing import Any
 
 from .db import Conn, Database
 from .embeddings import Embedder, cosine, from_blob, memory_text, to_blob, to_pg
+from .summaries import (
+    MAX_MEMORIES,
+    RANGES,
+    Summarizer,
+    SummaryError,
+    day_start,
+    fingerprint,
+    range_heading,
+    subject_heading,
+)
 
 log = logging.getLogger("open_memory")
 _FILLING: dict[tuple[int, str], asyncio.Task] = {}  # (database, owner) -> its vector fill
@@ -535,10 +545,18 @@ SNIPPET_OPEN, SNIPPET_CLOSE = "\x02", "\x03"
 class GraphStore:
     """One owner's memory, in a database shared by every owner."""
 
-    def __init__(self, db: Database, owner: str = "local", embedder: Embedder | None = None):
+    def __init__(
+        self,
+        db: Database,
+        owner: str = "local",
+        embedder: Embedder | None = None,
+        summarizer: Summarizer | None = None,
+    ):
         self.db = db
         self.owner = owner
         self.embedder = embedder
+        self.summarizer = summarizer
+        self._summary_locks: dict[str, asyncio.Lock] = {}
         self._ready = False
         self._ready_lock = asyncio.Lock()
 
@@ -958,6 +976,11 @@ class GraphStore:
             ]
             if db.kind == "sqlite":
                 await db.run("DELETE FROM node_text WHERE owner = ? AND node_id = ?", (self.owner, node_id))
+            await db.run(
+                "DELETE FROM summaries WHERE owner = ? AND key IN "
+                "(SELECT key FROM summary_sources WHERE owner = ? AND node_id = ?)",
+                (self.owner, self.owner, node_id),
+            )
             await db.run("DELETE FROM nodes WHERE owner = ? AND id = ?", (self.owner, node_id))
             await self._changed(db, "node", node_id, "delete")
             for edge_id in edge_ids:
@@ -1753,6 +1776,123 @@ class GraphStore:
             "next": f"{last['created_at']}|{last['id']}" if last and len(rows) > limit else None,
             "total": total,
         }
+
+    #  Summaries (summaries.py)
+
+    async def _summary_memories(self, db: Conn, where: str, args: list) -> tuple[list[dict], dict[str, str]]:
+        """The memories a summary reads, newest first, and the state of every
+        node whose text it reads (those memories and the entities they're about)."""
+        rows = await db.all(
+            f"SELECT n.id, n.revision, n.type, n.status, n.label, n.content, n.created_at FROM nodes n "
+            f"WHERE n.owner = ? AND n.kind = 'memory' AND {SHOWN} AND {where} "
+            "ORDER BY n.created_at DESC, n.id DESC LIMIT ?",
+            [self.owner, *args, MAX_MEMORIES],
+        )
+        about: dict[str, list[str]] = {r["id"]: [] for r in rows}
+        linked: dict[str, list[str]] = {r["id"]: [] for r in rows}
+        read: dict[str, str] = {}
+        if rows:
+            marks = ",".join("?" * len(rows))
+            for r in await db.all(
+                "SELECT e.from_id, t.id, t.revision, t.label FROM edges e "
+                "JOIN nodes t ON t.owner = e.owner AND t.id = e.to_id "
+                f"WHERE e.owner = ? AND e.type = 'about' AND t.kind = 'entity' AND t.id != ? "
+                f"AND e.from_id IN ({marks}) ORDER BY t.label",
+                [self.owner, ME_ID, *about],
+            ):
+                about[r["from_id"]].append(r["label"])
+                linked[r["from_id"]].append(r["id"])
+                read[r["id"]] = str(r["revision"])
+        for r in rows:  # which things a memory is about is part of what was read
+            read[r["id"]] = f"{r['revision']}>{','.join(sorted(linked[r['id']]))}"
+        return [dict(r) | {"about": about[r["id"]]} for r in rows], read
+
+    async def _summary_inputs(self, db: Conn, subject: str | None, range_name: str | None, tz: str | None):
+        """A summary's key, fingerprint, heading for the model, and memories."""
+        if subject is not None:
+            row = await self._get_node_row(db, subject)
+            if row["kind"] != "entity":
+                raise InvalidInput("only a person or thing has a summary, not a single memory.")
+            memories, read = await self._summary_memories(
+                db,
+                "EXISTS (SELECT 1 FROM edges a WHERE a.owner = n.owner AND a.from_id = n.id "
+                "AND a.type = 'about' AND a.to_id = ?)",
+                [subject],
+            )
+            name = "the person themselves" if subject == ME_ID else f"{row['label']} ({row['type']})"
+            heading = subject_heading(name, tz)
+            read[subject] = str(row["revision"])
+        else:
+            first, since = day_start(range_name, tz)
+            memories, read = await self._summary_memories(db, "n.created_at >= ?", [since])
+            heading = range_heading(range_name, first, tz)
+        key = f"subject:{subject}" if subject is not None else f"range:{range_name}"
+        return key, fingerprint(read), heading, memories, read
+
+    async def summary(
+        self,
+        subject: str | None = None,
+        range_name: str | None = None,
+        tz: str | None = None,
+        write: bool = False,
+    ) -> dict:
+        """The stored summary of one subject (an entity id) or one range
+        (today, week, 7d, 30d, in the time zone `tz`), and whether it's
+        `stale`: what it was written from changed since. With `write`, a
+        missing or stale one is written first."""
+        if (subject is None) == (range_name is None):
+            raise InvalidInput("ask for a subject or a range, one of them.")
+        if range_name is not None and range_name != "week" and range_name not in RANGES:
+            raise InvalidInput("range is one of today, week, 7d, 30d.")
+
+        async def look(db: Conn) -> tuple[dict, str, str, str, list[dict], dict[str, str]]:
+            key, mark, heading, memories, read = await self._summary_inputs(db, subject, range_name, tz)
+            stored = await db.one("SELECT * FROM summaries WHERE owner = ? AND key = ?", (self.owner, key))
+            out = {"text": None, "stale": False, "written_at": None}
+            if stored is not None and memories and self.summarizer is not None:
+                out = {
+                    "text": stored["body"],
+                    "stale": stored["fingerprint"] != mark,
+                    "written_at": _utc(stored["created_at"]),
+                }
+            out |= {"memories": len(memories), "available": self.summarizer is not None}
+            return out, key, mark, heading, memories, read
+
+        async with self._read() as db:
+            out, key, mark, heading, memories, read = await look(db)
+        if not write or (out["text"] is not None and not out["stale"]):
+            return out
+        if self.summarizer is None:
+            raise SummaryError("Summaries aren't set up on this server.")
+        async with self._summary_locks.setdefault(key, asyncio.Lock()):
+            async with self._tx() as db:
+                out, key, mark, heading, memories, read = await look(db)
+                if not memories:
+                    await db.run("DELETE FROM summaries WHERE owner = ? AND key = ?", (self.owner, key))
+                    return out
+                if out["text"] is not None and not out["stale"]:
+                    return out  # written while this call waited
+            started = time.monotonic()
+            text = await self.summarizer.write(heading, memories, tz)
+            async with self._tx() as db:
+                out, _, now_mark, _, _, _ = await look(db)
+                if now_mark != mark:
+                    return out  # something it read changed or was forgotten meanwhile: not kept
+                now = _now()
+                await db.run("DELETE FROM summaries WHERE owner = ? AND key = ?", (self.owner, key))
+                await db.run(
+                    "INSERT INTO summaries (owner, key, body, fingerprint, model, created_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (self.owner, key, text, mark, self.summarizer.model_id, now),
+                )
+                await db.many(
+                    "INSERT INTO summary_sources (owner, key, node_id) VALUES (?, ?, ?)",
+                    [(self.owner, key, node_id) for node_id in read],
+                )
+            fields = {"event": "summary_written", "user": self.owner, "memories": len(memories)}
+            fields["duration_ms"] = round((time.monotonic() - started) * 1000)
+            log.info("summary written", extra={"fields": fields})
+            return out | {"text": text, "stale": False, "written_at": _utc(now)}
 
     async def changes_since(self, since: int) -> dict:
         """What changed after change number `since`, for the viewer: the

@@ -1045,3 +1045,16 @@ async def test_a_document_that_fails_or_goes_away(database, monkeypatch):
     oauth._retry_at.clear()
     answer["doc"] = "gone"
     assert await oauth.get_client(DOC_URL) is None
+
+
+async def test_summary_routes(tmp_path):
+    store, app = make(tmp_path)
+    async with client(app) as c:
+        await store.remember(
+            [{"label": "Kite ships in May", "content": "x", "about": [{"name": "Kite", "type": "project"}]}]
+        )
+        nothing = {"text": None, "stale": False, "written_at": None, "memories": 1, "available": False}
+        assert (await c.get("/api/summary", params={"range": "today", "tz": "Asia/Kolkata"})).json() == nothing
+        assert (await c.get("/api/summary")).status_code == 400
+        off = await c.post("/api/summary", json={"range": "today"})
+        assert off.status_code == 503 and "set up" in off.json()["detail"]

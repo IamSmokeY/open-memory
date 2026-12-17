@@ -170,6 +170,7 @@ automatically.
 | `OPEN_MEMORY_DB` | SQLite file path |
 | `OPEN_MEMORY_DATABASE_URL` | PostgreSQL connection string; overrides SQLite |
 | `OPENAI_API_KEY` | Enable semantic search with OpenAI embeddings |
+| `ANTHROPIC_API_KEY` | Enable written summaries in the viewer, by Claude |
 | `OPEN_MEMORY_FIREBASE_CONFIG` | Firebase web config JSON or its file path |
 | `OPEN_MEMORY_PUBLIC_URL` | Public URL for a hosted instance |
 | `OPEN_MEMORY_HOST`, `OPEN_MEMORY_PORT` | Listen address; defaults to `127.0.0.1:8766` |
@@ -178,7 +179,9 @@ automatically.
 | `OPEN_MEMORY_LOG_LEVEL`, `OPEN_MEMORY_LOG_FORMAT` | Log verbosity; `json` for structured logs |
 
 Search falls back to words when embeddings are unavailable. Enabling
-embeddings sends memory text and semantic queries to OpenAI.
+embeddings sends memory text and semantic queries to OpenAI. Summaries are
+written only when someone asks for one in the viewer, and send the memories
+being summarised to Anthropic.
 
 ## Benchmarks and limitations
 

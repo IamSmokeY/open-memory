@@ -22,7 +22,8 @@ from open_memory.embeddings import Embedder, normalise
 PG_URL = os.environ.get("OPEN_MEMORY_TEST_DATABASE_URL")
 TABLES = (
     "nodes, node_names, edges, sessions, "
-    "oauth_clients, oauth_requests, oauth_codes, oauth_tokens, oauth_grants, oauth_grant_names, changes, memory_vectors"
+    "oauth_clients, oauth_requests, oauth_codes, oauth_tokens, oauth_grants, oauth_grant_names, changes, "
+    "memory_vectors, summaries, summary_sources"
 )
 
 

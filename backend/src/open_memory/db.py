@@ -161,10 +161,33 @@ CREATE TABLE IF NOT EXISTS memory_vectors (
 );
 """
 
+_SUMMARIES = """
+-- Written summaries (summaries.py); stale once the fingerprint stops matching.
+CREATE TABLE IF NOT EXISTS summaries (
+    owner        TEXT NOT NULL,
+    key          TEXT NOT NULL,
+    body         TEXT NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    model        TEXT NOT NULL,
+    created_at   TEXT NOT NULL,
+    PRIMARY KEY (owner, key)
+);
+-- What each was written from, so forgetting a memory removes it.
+CREATE TABLE IF NOT EXISTS summary_sources (
+    owner    TEXT NOT NULL,
+    key      TEXT NOT NULL,
+    node_id  TEXT NOT NULL,
+    PRIMARY KEY (owner, key, node_id),
+    FOREIGN KEY (owner, key) REFERENCES summaries (owner, key) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS summary_sources_node ON summary_sources (owner, node_id);
+"""
+
 SQLITE_SCHEMA = (
     _graph_tables("")
     + _CHANGES.format(seq="INTEGER PRIMARY KEY AUTOINCREMENT")
     + _VECTORS.format(vector="BLOB")
+    + _SUMMARIES
     + """
 CREATE VIRTUAL TABLE IF NOT EXISTS node_text USING fts5 (
     owner UNINDEXED, node_id UNINDEXED, label, aliases, summary, content
@@ -184,6 +207,7 @@ PG_SCHEMA = (
     ) STORED""")
     + _CHANGES.format(seq="BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY")
     + _VECTORS.format(vector="halfvec(512)")
+    + _SUMMARIES
     + """
 CREATE INDEX IF NOT EXISTS nodes_tsv ON nodes USING gin (tsv);
 """
