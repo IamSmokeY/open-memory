@@ -10,13 +10,15 @@ from .auth import UID_RE
 from .db import Database
 from .embeddings import Embedder
 from .store import GraphError, GraphStore, writing_app
+from .summaries import Summarizer
 from .telemetry import app_family, note
 
 
 class UserStores:
-    def __init__(self, db: Database, embedder: Embedder | None = None):
+    def __init__(self, db: Database, embedder: Embedder | None = None, summarizer: Summarizer | None = None):
         self.db = db
         self.embedder = embedder
+        self.summarizer = summarizer
         self._open: dict[str, GraphStore] = {}
 
     def for_user(self, uid: str) -> GraphStore:
@@ -24,7 +26,7 @@ class UserStores:
             raise ValueError("not a usable user ID")
         store = self._open.get(uid)
         if store is None:
-            store = self._open[uid] = GraphStore(self.db, owner=uid, embedder=self.embedder)
+            store = self._open[uid] = GraphStore(self.db, owner=uid, embedder=self.embedder, summarizer=self.summarizer)
         return store
 
 

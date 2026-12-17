@@ -27,6 +27,7 @@ from mcp.server.auth.handlers.metadata import MetadataHandler
 from mcp.server.auth.routes import build_metadata, cors_middleware
 from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.transport_security import TransportSecuritySettings
+from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Route
 from starlette.staticfiles import StaticFiles
@@ -38,6 +39,7 @@ from .embeddings import embedder_from_env
 from .oauth import MAX_CLIENT_NAME, SCOPE, MemoryOAuthProvider
 from .server import build_server
 from .store import GraphError, GraphStore, NotFound
+from .summaries import SummaryError, summarizer_from_env
 from .telemetry import event, request_trace, setup_logging, started
 from .users import SignedInAgentStore, UserStores
 
@@ -53,6 +55,13 @@ class _RevocationRequest(sdk_revoke.RevocationRequest):
 sdk_revoke.RevocationRequest = _RevocationRequest
 
 NO_STORE = {"Cache-Control": "no-store"}
+
+
+class SummaryRequest(BaseModel):
+    subject: str | None = Field(None, max_length=64)
+    range: str | None = Field(None, max_length=16)
+    tz: str | None = Field(None, max_length=64)
+
 
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -384,6 +393,34 @@ def create_app(
             raise HTTPException(404, str(NotFound(f"node {node_id!r} does not exist.")))
         return found[0]
 
+    @data.get("/summary")
+    async def summary(
+        subject: str | None = None,
+        range: str | None = None,
+        tz: str | None = Query(None, max_length=64),
+        mine: GraphStore = Depends(user_store),
+    ) -> Response:
+        """The stored summary of a subject or a range; never writes one (see GraphStore.summary)."""
+        try:
+            return JSONResponse(await mine.summary(subject, range, tz), headers=NO_STORE)
+        except NotFound as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except GraphError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @data.post("/summary")
+    async def write_summary(body: SummaryRequest, mine: GraphStore = Depends(user_store)) -> Response:
+        """The same, writing it first if it's missing or stale."""
+        try:
+            out = await mine.summary(body.subject, body.range, body.tz, write=True)
+        except NotFound as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except GraphError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except SummaryError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        return JSONResponse(out, headers=NO_STORE)
+
     @data.get("/search")
     async def search(q: str = "", mine: GraphStore = Depends(user_store)) -> dict:
         try:
@@ -495,11 +532,12 @@ def main() -> None:
     db = open_database(database_target(args.db))
     auth = ViewerAuth(firebase_config, db)
     embedder = embedder_from_env()
+    summarizer = summarizer_from_env()
     app = create_app(
-        GraphStore(db, owner="local", embedder=embedder),
+        GraphStore(db, owner="local", embedder=embedder, summarizer=summarizer),
         auth,
         args.public_url,
-        UserStores(db, embedder),
+        UserStores(db, embedder, summarizer),
         local_url=f"http://localhost:{args.port}",
     )
     mode = f"sign-in on ({auth.firebase_config['projectId']})" if auth.enabled else "local mode, no sign-in"
