@@ -43,6 +43,12 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+      - name: Build the web app
+        working-directory: web
+        run: npm ci && npm run build
       - name: Build the image
         run: |
           echo "IMG=${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
@@ -58,10 +64,6 @@ jobs:
         run: |
           docker push "$IMG"
           gcloud run deploy "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --image "$IMG" --quiet
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: ${{ !inputs.dry_run }}
-        with:
-          node-version: "24"
       - name: Deploy the viewer to Firebase Hosting
         if: ${{ !inputs.dry_run }}
         run: |

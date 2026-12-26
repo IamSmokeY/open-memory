@@ -221,11 +221,12 @@ def build_server(store: GraphStore, auth: AuthSettings | None = None, oauth_prov
         but nobody said: give from (their ids) and confidence.
         If a name is ambiguous nothing is saved: retry with an id from
         ambiguous, or {"name", "type", "new": true} if it's someone else.
-        A new memory close to one already saved about the same thing isn't
+        A new memory close to one already saved isn't
         saved: it comes back with duplicate_of. Newer version: replaces;
         more detail: extends; already covered: leave it; different: force.
         Each saved item lists related memories with similarity (0-1): made
-        untrue, replace; more detail, extends; connected, memory_link."""
+        untrue, replace; more detail, extends; connected, memory_link.
+        open_plans: close one this finishes (memory_edit status done)."""
         plain = [_plain(i) | {"about": [_plain(a) for a in i.about]} for i in items]
         return await run(store.remember, plain, space, _plain(source) if source else None)
 
