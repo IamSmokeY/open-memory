@@ -205,10 +205,13 @@ function Shown({ block, live, waiting, say }: { block: Show; live: boolean; wait
   if (block.kind === "image")
     return (
       <figure className="shown">
-        <a href={block.url} target="_blank" rel="noreferrer noopener">
-          <img src={block.url} alt={block.title} referrerPolicy="no-referrer" loading="lazy" onError={(e) => ((e.currentTarget.closest("figure") as HTMLElement).hidden = true)} />
-        </a>
-        {block.title && <figcaption>{block.title}</figcaption>}
+        {/* A picture the page isn't allowed to load leaves its link, which still opens it. */}
+        <img src={block.url} alt="" referrerPolicy="no-referrer" loading="lazy" onError={(e) => (e.currentTarget.hidden = true)} />
+        <figcaption>
+          <a href={block.url} target="_blank" rel="noreferrer noopener">
+            {block.title || "Open the picture"}
+          </a>
+        </figcaption>
       </figure>
     );
   return (

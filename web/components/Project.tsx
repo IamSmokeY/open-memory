@@ -100,7 +100,7 @@ export function ProjectPage() {
           <span>
             {plural(subject.memories, "memory")}
             {subject.last_at && ` · last ${when(subject.last_at)}`}
-            {report && ` · written ${ago(report.written_at)}`}
+            {report?.written_at && ` · written ${ago(report.written_at)}`}
           </span>
           {stale && report && (
             <button type="button" className="redo" onClick={write}>

@@ -57,7 +57,7 @@ export type Show =
   | { kind: "choices"; title: string; options: string[]; answer: number | null }
   | { kind: "image"; title: string; url: string }
   | { kind: "links"; title: string; items: { title: string; url: string }[] };
-export type Change = { kind: string; label: string; id: string; to?: string; before?: string | null; rev?: number };
+export type Change = { kind: string; label: string; id: string; to?: string; before?: string | null };
 export type AgentEvent =
   | { type: "step"; text: string; subject?: string | null; fresh?: boolean; stage?: number }
   | { type: "stages"; titles: string[] }
@@ -87,7 +87,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   });
   signedOut(res);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || data.error || "That didn't work. Try again.");
+  if (!res.ok) throw Object.assign(new Error(data.detail || data.error || "That didn't work. Try again."), { status: res.status });
   return data as T;
 }
 
@@ -129,8 +129,13 @@ async function follow(id: string, on: (event: AgentEvent) => void) {
       await new Promise((r) => setTimeout(r, 1000 * Math.min(misses, 4)));
       continue;
     }
+    // The line can also drop part way through the answer to one request: nothing was taken from it, so ask again.
+    const out = (await res.json().catch(() => null)) as { events: AgentEvent[]; next: number; done: boolean } | null;
+    if (!out) {
+      if (++misses > 8) throw new Error("The connection was lost. What was changed so far is kept.");
+      continue;
+    }
     misses = 0;
-    const out = (await res.json()) as { events: AgentEvent[]; next: number; done: boolean };
     after = out.next;
     for (const event of out.events) {
       if (event.type === "done" || event.type === "error") ended = true;

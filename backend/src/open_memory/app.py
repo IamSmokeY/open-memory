@@ -105,7 +105,8 @@ class UndoRequest(BaseModel):
     kind: str = Field(max_length=20)
     id: str = Field(max_length=64)
     before: str | None = Field(None, max_length=5000)
-    rev: int | None = None
+    label: str | None = Field(None, max_length=300)
+    to: str | None = Field(None, max_length=40)
 
 
 SECURITY_HEADERS = {
@@ -543,7 +544,10 @@ def create_app(
     @data.post("/dream/join")
     async def dream_join(s: GraphStore = Depends(user_store)) -> Response:
         """Read the running dream from its start, the same way."""
-        return await _home(home.run(s.owner, home.follow(s.owner)))
+        try:
+            return JSONResponse(home.join(s.owner), headers=NO_STORE)
+        except GraphError as exc:
+            raise HTTPException(400, str(exc)) from exc
 
     @data.get("/run/{run_id}")
     async def run_events(

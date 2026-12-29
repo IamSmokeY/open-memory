@@ -273,7 +273,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (dream) seenIt();
         })
         .catch((exc) => {
-          if (!dream) throw exc;
+          // Refused outright (too much running already): nothing started, so there is nothing to join.
+          if (!dream || (exc as { status?: number }).status === 400) throw exc;
           return again(3);
         })
         .catch((exc) => {
@@ -309,7 +310,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const undo = useCallback(
     (turn: number, change: Change) => {
-      api("/api/undo", { kind: change.kind, id: change.id, before: change.before ?? null, rev: change.rev ?? null })
+      api("/api/undo", { kind: change.kind, id: change.id, before: change.before ?? null, label: change.label, to: change.to ?? null })
         .then(() => {
           patch(turn, (t) => ({ ...t, changes: t.changes.map((c) => (c === change ? { ...c, undone: true } : c)) }));
           refresh();

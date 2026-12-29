@@ -9,8 +9,8 @@ fi
 cd "$(dirname "$0")/.."
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-# The deploy workflow builds the web app before it signs in; run by hand, it is built here.
-[[ -d web/out ]] || (cd web && { [[ -d node_modules ]] || npm ci; } && npm run build)
+# The deploy workflow builds the web app before it signs in and says so; run by hand, it is built here.
+[[ ${WEB_BUILT:-} == 1 && -d web/out ]] || (cd web && { [[ -d node_modules ]] || npm ci; } && npm run build)
 cp -R web/out "$stage/site"
 cp frontend/apple-touch-icon.png frontend/icon-*.png frontend/manifest.webmanifest frontend/og-image.png "$stage/site/"
 # The pages' own inline start-up scripts are the only inline scripts the policy lets run.

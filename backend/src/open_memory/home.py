@@ -1228,8 +1228,10 @@ async def converse(
                 bad = "that did not work; leave it and carry on."
                 results.append({"type": "tool_result", "tool_use_id": call.id, "content": bad, "is_error": True})
             for change in changes[before:]:
-                await _revision(store, change)
                 yield {"type": "change", "change": change}
+        for m in memories:  # a whole text given above has now been read
+            if m.get("read") == "sent":
+                m["read"] = True
         said = {c.id: c for c in calls}
         used_tools += [
             {
@@ -1337,36 +1339,47 @@ async def plan(store: GraphStore, node: str, status: str | None = None, due: str
     return {"ok": True, "id": node, "label": row["label"], "before": {"status": row["status"], "due": row["valid_to"]}}
 
 
-# Changes to one memory or name, undone only while it is still as the change left it.
-_STAMPED = ("done", "dropped", "removed", "reopened", "saved", "changed", "versioned", "renamed", "moved")
-
-
-async def _revision(store: GraphStore, change: dict) -> None:
-    if change.get("kind") not in _STAMPED:
+async def _as_left(store: GraphStore, change: dict) -> None:
+    """Refuse to take back a change that something later sits on top of: the memory must still be as this
+    change left it. Taking back the later change first puts it back that way."""
+    kind, node = change.get("kind"), _text(change.get("id"), 64)
+    left = {
+        "done": ("status", "done"),
+        "dropped": ("status", "dropped"),
+        "removed": ("status", "archived"),
+        "reopened": ("status", "active"),
+        "renamed": ("label", change.get("label")),
+        "moved": ("valid_to", change.get("to")),
+    }.get(kind)
+    if left is None and kind not in ("saved", "changed", "squashed", "versioned"):
         return
     async with store._read() as db:
-        row = await db.one("SELECT revision FROM nodes WHERE owner = ? AND id = ?", (store.owner, change["id"]))
-    if row is not None:
-        change["rev"] = row["revision"]
+        row = await db.one("SELECT status, label, valid_to FROM nodes WHERE owner = ? AND id = ?", (store.owner, node))
+    if row is None:
+        ok = False
+    elif left is None:  # what it saved, or made the newer version, is still current
+        ok = row["status"] in ("active", "done", "dropped")
+    elif left[0] == "valid_to":  # a date is kept as a moment; the day is what was set
+        ok = left[1] is None or str(row["valid_to"] or "")[:10] == str(left[1])[:10]
+    else:
+        ok = left[1] is None or row[left[0]] == left[1]
+    if not ok:
+        raise InvalidInput("that was changed again since, so it can't be taken back from here.")
 
 
 async def _current(store: GraphStore, memory: dict) -> None:
     """Refuse to build on a memory that another app changed while this turn was running."""
     async with store._read() as db:
-        row = await db.one("SELECT status FROM nodes WHERE owner = ? AND id = ?", (store.owner, memory["id"]))
-    if row is None or row["status"] != memory["status"]:
+        row = await db.one("SELECT status, revision FROM nodes WHERE owner = ? AND id = ?", (store.owner, memory["id"]))
+    known = memory.get("revision")
+    if row is None or row["status"] != memory["status"] or (known is not None and row["revision"] != known):
         raise InvalidInput("that memory was changed somewhere else just now. Search again before changing it.")
 
 
 async def undo(store: GraphStore, change: dict) -> dict:
     """Take back one change the conversation made."""
     kind, node = change.get("kind"), _text(change.get("id"), 64)
-    rev = change.get("rev")
-    if type(rev) is int and kind in _STAMPED:
-        async with store._read() as db:
-            row = await db.one("SELECT revision FROM nodes WHERE owner = ? AND id = ?", (store.owner, node))
-        if row is None or row["revision"] != rev:
-            raise InvalidInput("that was changed again since, so it can't be taken back from here.")
+    await _as_left(store, change)
     if kind in ("done", "dropped", "removed"):
         was = _text(change.get("before"), 20)
         if kind == "removed":  # back to current first; a removed memory can't go straight to done
@@ -1385,10 +1398,6 @@ async def undo(store: GraphStore, change: dict) -> dict:
         old, _, was = _text(change.get("before"), 80).partition("|")
         await store.unsupersede(old, node, was or "active")
     elif kind == "squashed" and change.get("before"):
-        async with store._read() as db:
-            row = await db.one("SELECT status FROM nodes WHERE owner = ? AND id = ?", (store.owner, node))
-        if row is None or row["status"] == "superseded":
-            raise InvalidInput("that was changed again since, so it can't be taken back from here.")
         folded = [p.partition("|") for p in _text(change.get("before"), 400).split(",") if p.strip("|")]
         if not folded:
             raise InvalidInput("that change can't be taken back here.")
@@ -1554,7 +1563,10 @@ async def _named(store: GraphStore, name, memories: list[dict]) -> dict:
     if not name:
         raise InvalidInput("give the name.")
     shown = {a["id"]: a for m in memories for a in m["about"] if a["label"].casefold() == name.casefold()}
-    found = [n for n in (await store.find(keywords=[name], kind="entity", limit=5))["nodes"]]
+    try:
+        found = [n for n in (await store.find(keywords=[name], kind="entity", limit=12))["nodes"]]
+    except GraphError:  # a name too long to look up by: what is shown is all there is to go on
+        found = []
     exact = [n for n in found if n["label"].casefold() == name.casefold()]
     same = set(shown) | {n["id"] for n in exact}  # two people can share a name: then it is theirs to say which
     if len(same) == 1:
@@ -1755,10 +1767,7 @@ RUNS_AT_ONCE = 3
 
 async def run(owner: str, events: AsyncIterator[dict]) -> dict:
     """Start a reply (the events of converse or follow) and give the id to read it by."""
-    now = time.time()
-    for key, old in list(_RUNS.items()):
-        if old["done"] and now - old["ended"] > 600:
-            del _RUNS[key]
+    _swept()
     if sum(1 for (who, _), r in _RUNS.items() if who == owner and not r["done"]) >= RUNS_AT_ONCE:
         raise InvalidInput("Still working on the last things you asked. Give it a moment.")
     this: dict = {"events": [], "done": False, "ended": 0.0, "more": asyncio.Condition()}
@@ -1787,13 +1796,36 @@ async def run(owner: str, events: AsyncIterator[dict]) -> dict:
     run_id = secrets.token_urlsafe(12)
     _RUNS[(owner, run_id)] = this
     this["task"] = asyncio.create_task(go())
+    this["task"].add_done_callback(lambda _: this.update(done=True, ended=this["ended"] or time.time()))
     return {"id": run_id}
+
+
+def _swept() -> None:
+    now = time.time()
+    for key, old in list(_RUNS.items()):
+        if old["done"] and now - old["ended"] > 300:
+            del _RUNS[key]
+
+
+def join(owner: str) -> dict:
+    """The id to read the running dream by. It is read straight from the dream, so any number of pages can."""
+    _sweep()
+    job = _JOBS.get(owner)
+    if job is None:
+        raise InvalidInput("No dream is running.")
+    return {"id": f"dream.{job['id']}"}
 
 
 async def read(owner: str, run_id: str, after: int = 0, wait: float = 20.0) -> dict:
     """What a reply has said since event number `after`: at once when there is something, else as soon as
     there is, or nothing after `wait` seconds."""
-    this = _RUNS.get((owner, run_id))
+    _swept()
+    if run_id.startswith("dream."):
+        this = _JOBS.get(owner)
+        if this is not None and this["id"] != run_id[6:]:
+            this = None
+    else:
+        this = _RUNS.get((owner, run_id))
     if this is None:
         raise NotFound("That reply is no longer here.")
     after = max(0, after)
@@ -2021,7 +2053,9 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
 
         def fixed(text: str | None) -> str:
             text = text or ""
-            held = [m.span() for m in re.finditer(r"\S*(?:@|://|www\.)\S*", text)]  # addresses and links stay
+            held = [
+                m.span() for m in re.finditer(r"\S*(?:@|://|www\.|\.[a-z]{2,}/)\S*", text)
+            ]  # addresses and links stay
 
             def swap(m: re.Match) -> str:
                 return m.group(0) if any(a <= m.start() < b for a, b in held) else right
@@ -2172,8 +2206,9 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
         was_status = old["status"] if old is not None else ""
         if old is not None:
             old["status"] = "superseded"
-            if was_status in ("done", "dropped"):  # rewording a finished plan does not reopen it
-                await store.edit(entry["id"], {"status": was_status})
+            if was_status in ("done", "dropped") and item["type"] == "plan":  # rewording it does not reopen it
+                with contextlib.suppress(GraphError):  # the replacement stands, and has its receipt, either way
+                    await store.edit(entry["id"], {"status": was_status})
         changes.append(
             {
                 "kind": "changed" if "replaces" in item else "saved",
@@ -2288,8 +2323,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             full = await db.one(
                 "SELECT label, content FROM nodes WHERE owner = ? AND id = ?", (store.owner, picked["id"])
             )
-        if new["content"] and len(full["content"] or "") > _shown_chars(memories) and not picked.get("read"):
-            picked["read"] = True  # once it has the whole text, the next edit is made knowing all of it
+        if new["content"] and len(full["content"] or "") > _shown_chars(memories) and picked.get("read") is not True:
+            picked["read"] = "sent"  # once it has read the whole text, the next edit is made knowing all of it
             raise InvalidInput(
                 "only the start of that memory was shown, so this rewrite would lose the rest. Its whole text "
                 "is below. Edit again with the whole new text, keeping every part that still holds.\n<memory>\n"

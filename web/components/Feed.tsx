@@ -70,6 +70,7 @@ export function Feed() {
     api<Page>(url())
       .then((out) => {
         if (!live) return;
+        setFailed("");
         setItems(out.items);
         setNext(out.next);
         setTotal(out.total);

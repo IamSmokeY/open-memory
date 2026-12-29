@@ -329,12 +329,17 @@ async def test_a_long_memory_is_read_whole_before_it_is_rewritten(store):
         await act(store, "edit", {"n": 1, "text": new}, memories)
     assert "4417" in str(refused.value)  # it is given the rest, and the next edit is made knowing it
     assert (await content(store, memories[0]["id"]))[1] == long
+    with pytest.raises(InvalidInput):  # a second edit sent along with the first has not read it yet
+        await act(store, "edit", {"n": 1, "text": new}, memories)
+    memories[0]["read"] = True  # the tool results went back to the agent
     out, _ = await act(store, "edit", {"n": 1, "text": new + " Room 4417."}, memories)
     assert out == "Edited."
 
 
 async def test_respell_leaves_addresses_and_links_alone(store):
-    text = "Ashaa wrote from Ashaa.rao@example.org about https://example.org/?user=Ashaa&doc=12."
+    text = (
+        "Ashaa wrote from Ashaa.rao@example.org about https://example.org/?user=Ashaa&doc=12 and example.org/?u=Ashaa."
+    )
     await store.remember([{"label": "Note from Ashaa", "content": text}])
     await act(store, "respell", {"wrong": "Ashaa", "right": "Asha"}, await shown(store))
     memories = await shown(store)
@@ -346,20 +351,19 @@ async def test_an_older_change_is_not_undone_over_a_newer_one(store):
     await store.remember([{"label": "File taxes", "content": "File taxes.", "type": "plan"}])
     memories = await shown(store)
     _, first = await act(store, "due", {"n": 1, "date": "2030-03-01"}, memories)
-    await home._revision(store, first[0])
     _, second = await act(store, "due", {"n": 1, "date": "2030-03-05"}, memories)
-    await home._revision(store, second[0])
     with pytest.raises(InvalidInput):
         await home.undo(store, first[0])
     await home.undo(store, second[0])
     assert (await shown(store))[0]["valid_to"].startswith("2030-03-01")
+    await home.undo(store, first[0])  # and then the first, in reverse order
+    assert not (await shown(store))[0].get("valid_to")
 
 
 async def test_a_replacement_is_not_undone_once_it_was_replaced_again(store):
     await store.remember([{"label": "Rent", "content": "Rent is 900."}])
     memories = await shown(store)
     _, first = await act(store, "save", {"n": 1, "title": "Rent", "text": "Rent is 950."}, memories)
-    await home._revision(store, first[0])
     memories = await shown(store)
     await act(store, "save", {"n": 1, "title": "Rent", "text": "Rent is 990."}, memories)
     with pytest.raises(InvalidInput):
@@ -450,3 +454,30 @@ async def test_a_reply_that_breaks_still_ends_with_a_word():
     run_id = (await home.run("tester", reply()))["id"]
     out = await home.read("tester", run_id, 1, wait=2)
     assert out["events"][-1]["type"] == "error" and out["done"]
+
+
+async def test_a_finished_plan_reworded_as_something_else_still_has_its_receipt(store):
+    await store.remember([{"label": "Go to the fair", "content": "Go to the fair.", "type": "plan"}])
+    memories = await shown(store)
+    await act(store, "plan", {"n": 1, "status": "done"}, memories)
+    args = {"n": 1, "title": "Went to the fair", "text": "Went to the fair on Sunday.", "type": "event"}
+    _, changes = await act(store, "save", args, memories)
+    assert changes and changes[0]["kind"] == "changed"
+    await home.undo(store, changes[0])
+    assert await status(store, memories[0]["id"]) == "done"
+
+
+async def test_any_number_of_pages_can_read_a_dream():
+    import asyncio
+
+    home._JOBS["tester"] = {"id": "abc", "events": [{"type": "done", "answer": "x"}], "done": True, "ended": 0.0}
+    home._JOBS["tester"]["more"] = asyncio.Condition()
+    home._JOBS["tester"]["ended"] = __import__("time").time()
+    try:
+        run_id = home.join("tester")["id"]
+        for _ in range(5):
+            assert (await home.read("tester", run_id, 0, wait=0.05))["done"]
+        with pytest.raises(GraphError):
+            await home.read("tester", "dream.other", 0, wait=0.05)
+    finally:
+        del home._JOBS["tester"]

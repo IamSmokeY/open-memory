@@ -70,7 +70,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: |
           npm install --global firebase-tools@15.37.0
-          bash ops/deploy-hosting.sh "$PROJECT_ID"
+          WEB_BUILT=1 bash ops/deploy-hosting.sh "$PROJECT_ID"
       - name: Check the live site
         if: ${{ !inputs.dry_run }}
         run: curl --fail --silent --show-error --retry 5 --retry-delay 5 "https://${PROJECT_ID}.web.app/health"

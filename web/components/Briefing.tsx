@@ -366,7 +366,7 @@ export function Briefing() {
           <span>
             {plural(total, "memory")}
             {subjects > 0 && ` · ${plural(subjects, "subject")}`}
-            {data && ` · written ${ago(data.written_at)}`}
+            {data?.written_at && ` · written ${ago(data.written_at)}`}
           </span>
           {slot?.stale && (
             <button type="button" className="redo" onClick={() => loadBrief(period, true)}>

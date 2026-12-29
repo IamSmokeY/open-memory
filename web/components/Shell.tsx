@@ -94,7 +94,7 @@ function Frame({ me, children }: { me: Me; children: React.ReactNode }) {
       if (path.startsWith("/graph")) setShut(true);
       return;
     }
-    setShut(false);
+    setShut(path.startsWith("/graph")); // the graph's own address has no panel to show
   }, [path]);
   // What is open in the graph is a step in the browser's history: the graph reports each thing it
   // opens or closes, and Back or Forward put the graph on whatever that step held.
