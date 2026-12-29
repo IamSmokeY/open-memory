@@ -21,6 +21,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Path as InPath
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from mcp.server.auth.handlers import revoke as sdk_revoke
 from mcp.server.auth.handlers.metadata import MetadataHandler
@@ -32,6 +33,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Route
 from starlette.staticfiles import StaticFiles
 
+from . import home
 from .auth import COOKIE, SESSION_DAYS, SignInError, ViewerAuth
 from .config import database_target, frontend_dir, load_env_file, version
 from .db import describe, open_database
@@ -61,6 +63,50 @@ class SummaryRequest(BaseModel):
     subject: str | None = Field(None, max_length=64)
     range: str | None = Field(None, max_length=16)
     tz: str | None = Field(None, max_length=64)
+
+
+class BriefRequest(BaseModel):
+    period: str = Field(max_length=16)
+    tz: str | None = Field(None, max_length=64)
+    since: str | None = Field(None, max_length=40)
+
+
+class ReportRequest(BaseModel):
+    subject: str = Field(max_length=64)
+    tz: str | None = Field(None, max_length=64)
+
+
+class AskTurn(BaseModel):
+    q: str = Field(max_length=500)
+    a: str = Field(max_length=6000)
+
+
+class AskImage(BaseModel):
+    media_type: str = Field(pattern=r"^image/(jpeg|png|webp|gif)$")
+    data: str = Field(max_length=4_000_000, pattern=r"^[A-Za-z0-9+/=]+$")  # base64
+
+
+class AskRequest(BaseModel):
+    question: str = Field(max_length=500)
+    images: list[AskImage] = Field(default_factory=list, max_length=4)
+    subject: str | None = Field(None, max_length=64)
+    history: list[AskTurn] = Field(default_factory=list, max_length=6)
+    tz: str | None = Field(None, max_length=64)
+    focus: str | None = Field(None, max_length=64)
+
+
+class PlanRequest(BaseModel):
+    id: str = Field(max_length=64)
+    status: str | None = Field(None, max_length=10)
+    due: str | None = Field(None, max_length=40)
+
+
+class UndoRequest(BaseModel):
+    kind: str = Field(max_length=20)
+    id: str = Field(max_length=64)
+    before: str | None = Field(None, max_length=5000)
+    label: str | None = Field(None, max_length=300)
+    to: str | None = Field(None, max_length=40)
 
 
 SECURITY_HEADERS = {
@@ -193,6 +239,7 @@ def create_app(
                 yield
         finally:
             sweeper.cancel()
+            await home.stop()
             await store.db.close()
 
     local = public_url is None
@@ -420,6 +467,107 @@ def create_app(
         except SummaryError as exc:
             raise HTTPException(503, str(exc)) from exc
         return JSONResponse(out, headers=NO_STORE)
+
+    async def _home(call) -> Response:
+        """A home.py call as a response, its errors as the viewer expects them."""
+        try:
+            return JSONResponse(await call, headers=NO_STORE)
+        except NotFound as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except GraphError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except SummaryError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @data.get("/home")
+    async def home_page_data(
+        tz: str | None = Query(None, max_length=64),
+        since: str | None = Query(None, max_length=40),
+        mine: GraphStore = Depends(user_store),
+    ) -> Response:
+        """What the home page shows without any writing (home.home)."""
+        return await _home(home.home(mine, tz, since))
+
+    @data.get("/trend")
+    async def trend(
+        tz: str | None = Query(None, max_length=64),
+        days: int = Query(30, ge=7, le=120),
+        mine: GraphStore = Depends(user_store),
+    ) -> Response:
+        """Each project's memories a day over the last days (home.trend)."""
+        return await _home(home.trend(mine, tz, days))
+
+    @data.post("/brief")
+    async def brief(body: BriefRequest, mine: GraphStore = Depends(user_store)) -> Response:
+        """What changed in a period; written when it's missing or its memories changed."""
+        return await _home(home.brief(mine, body.period, body.tz, body.since))
+
+    @data.get("/subject/{subject_id}")
+    async def subject(
+        subject_id: str, tz: str | None = Query(None, max_length=64), mine: GraphStore = Depends(user_store)
+    ) -> Response:
+        return await _home(home.subject(mine, subject_id, tz))
+
+    @data.post("/report")
+    async def report(body: ReportRequest, mine: GraphStore = Depends(user_store)) -> Response:
+        """Where a subject stands; written when it's missing or its memories changed."""
+        return await _home(home.report(mine, body.subject, body.tz))
+
+    @data.post("/ask")
+    async def ask(body: AskRequest, mine: GraphStore = Depends(user_store)) -> Response:
+        """An answer from the memories closest to the question."""
+        history = [turn.model_dump() for turn in body.history]
+        return await _home(home.ask(mine, body.question, body.subject, history, body.tz, body.focus))
+
+    @data.get("/skills")
+    async def skills() -> Response:
+        """What the agent can run as a whole when its name is typed after a slash."""
+        listed = [
+            {"name": k, "title": v["title"], "about": v["about"]} for k, v in home.SKILLS.items() if not v.get("hidden")
+        ]
+        return JSONResponse({"skills": listed}, headers=NO_STORE)
+
+    @data.post("/ask/start")
+    async def ask_start(body: AskRequest, s: GraphStore = Depends(user_store)) -> Response:
+        """Start a reply on the server; the page reads it from /run in short requests."""
+        reply = home.converse(
+            s,
+            body.question,
+            body.subject,
+            [t.model_dump() for t in body.history],
+            body.tz,
+            body.focus,
+            [i.model_dump() for i in body.images],
+        )
+        return await _home(home.run(s.owner, reply))
+
+    @data.post("/dream/join")
+    async def dream_join(s: GraphStore = Depends(user_store)) -> Response:
+        """Read the running dream from its start, the same way."""
+        try:
+            return JSONResponse(home.join(s.owner), headers=NO_STORE)
+        except GraphError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @data.get("/run/{run_id}")
+    async def run_events(
+        run_id: str = InPath(max_length=40), after: int = Query(0, ge=0), s: GraphStore = Depends(user_store)
+    ) -> Response:
+        return await _home(home.read(s.owner, run_id, after))
+
+    @data.get("/dream")
+    async def dream_state(s: GraphStore = Depends(user_store)) -> Response:
+        """Whether a dream is running, so a page that was reloaded can pick it up again."""
+        return JSONResponse(home.dreaming(s.owner), headers=NO_STORE)
+
+    @data.post("/plan")
+    async def plan_change(body: PlanRequest, s: GraphStore = Depends(user_store)) -> Response:
+        """Tick a plan off, drop it, reopen it or move its date, straight from the list."""
+        return await _home(home.plan(s, body.id, body.status, body.due))
+
+    @data.post("/undo")
+    async def undo_change(body: UndoRequest, s: GraphStore = Depends(user_store)) -> Response:
+        return await _home(home.undo(s, body.model_dump()))
 
     @data.get("/search")
     async def search(q: str = "", mine: GraphStore = Depends(user_store)) -> dict:

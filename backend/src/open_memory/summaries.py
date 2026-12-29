@@ -6,6 +6,7 @@ those memories change. Off unless ANTHROPIC_API_KEY is set.
 import asyncio
 import hashlib
 import html
+import json
 import logging
 import os
 from datetime import UTC, date, datetime, timedelta
@@ -18,6 +19,7 @@ PROMPT_VERSION = "1"  # raise when INSTRUCTIONS change, so old summaries are rew
 MAX_MEMORIES = 150  # read for one summary, newest first
 MAX_MEMORY_CHARS = 600
 MAX_OUTPUT_TOKENS = 2_000  # thinking included
+MAX_JSON_TOKENS = 8_000  # the same, for the longer shaped answers
 
 RANGES = {"today": 1, "7d": 7, "30d": 30}  # days back, counting today; "week" starts on Monday
 
@@ -38,11 +40,27 @@ class SummaryError(Exception):
     """The summary couldn't be written; the message is safe to show."""
 
 
+# Browsers still report some zones by an old name that a system's zone files may not carry.
+_OLD_ZONES = {
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Europe/Kiev": "Europe/Kyiv",
+    "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+    "Atlantic/Faeroe": "Atlantic/Faroe",
+    "Pacific/Enderbury": "Pacific/Kanton",
+}
+
+
 def _zone(tz: str | None):
-    try:
-        return ZoneInfo(tz) if tz else UTC
-    except ZoneInfoNotFoundError, ValueError:
-        return UTC
+    for name in (tz, _OLD_ZONES.get(tz or "")):
+        try:
+            if name:
+                return ZoneInfo(name)
+        except ZoneInfoNotFoundError, ValueError:
+            continue
+    return UTC
 
 
 def day_start(range_name: str, tz: str | None, now: datetime | None = None) -> tuple[date, str]:
@@ -104,6 +122,10 @@ class Summarizer:
     async def _write(self, prompt_text: str) -> str:
         raise NotImplementedError
 
+    async def write_json(self, instructions: str, prompt_text: str, schema: dict, effort: str = "low") -> dict:
+        """An answer shaped by `schema` (home.py)."""
+        raise NotImplementedError
+
 
 class ClaudeSummarizer(Summarizer):
     def __init__(self, api_key: str):
@@ -122,31 +144,86 @@ class ClaudeSummarizer(Summarizer):
 
         return AsyncAnthropic(api_key=self._api_key, max_retries=1, timeout=30.0)
 
-    async def _write(self, prompt_text: str) -> str:
+    async def _create(self, instructions: str, prompt_text: str, max_tokens: int, output_config: dict) -> str:
         import anthropic
 
         client = await self._get_client()
         try:
             res = await client.messages.create(
                 model=MODEL,
-                max_tokens=MAX_OUTPUT_TOKENS,
-                system=INSTRUCTIONS,
-                output_config={"effort": "low"},
+                max_tokens=max_tokens,
+                system=instructions,
+                output_config=output_config,
                 messages=[{"role": "user", "content": prompt_text}],
             )
         except anthropic.RateLimitError as exc:
-            raise SummaryError("Too many summaries at once. Try again in a minute.") from exc
+            raise SummaryError("Too many requests at once. Try again in a minute.") from exc
         except anthropic.APIStatusError as exc:
             log.warning("summary failed: %s", exc.status_code, extra={"fields": {"event": "summary_failed"}})
-            raise SummaryError("The summary couldn't be written just now.") from exc
+            raise SummaryError("That couldn't be written just now.") from exc
         except anthropic.APIConnectionError as exc:
             log.warning("summary failed: %r", exc, extra={"fields": {"event": "summary_failed"}})
-            raise SummaryError("The summary couldn't be written just now.") from exc
+            raise SummaryError("That couldn't be written just now.") from exc
         if res.stop_reason == "refusal":
-            raise SummaryError("A summary isn't available for this.")
+            raise SummaryError("That isn't available for this.")
         if res.stop_reason != "end_turn":  # cut short: not worth keeping
-            raise SummaryError("The summary couldn't be written just now.")
+            raise SummaryError("That couldn't be written just now.")
         return "".join(block.text for block in res.content if block.type == "text")
+
+    async def converse(
+        self,
+        instructions: str,
+        messages: list,
+        tools: list,
+        max_tokens: int = 4_000,
+        effort: str = "low",
+        answer_only: bool = False,
+    ):
+        """One turn of a conversation that may call tools (home.converse). Yields ("text", piece) as the
+        reply is written, then ("message", the whole reply)."""
+        import anthropic
+
+        client = await self._get_client()
+        try:
+            async with client.messages.stream(
+                model=MODEL,
+                max_tokens=max_tokens,
+                system=instructions,
+                output_config={"effort": effort},
+                tools=tools,
+                # The last turn of a run has to be the reply: the tools stay listed but none may be called.
+                tool_choice={"type": "none"} if answer_only else {"type": "auto"},
+                messages=messages,
+            ) as stream:
+                async for piece in stream.text_stream:
+                    yield "text", piece
+                res = await stream.get_final_message()
+        except anthropic.RateLimitError as exc:
+            raise SummaryError("Too many requests at once. Try again in a minute.") from exc
+        except (anthropic.APIStatusError, anthropic.APIConnectionError) as exc:
+            log.warning("ask failed: %r", exc, extra={"fields": {"event": "ask_failed"}})
+            raise SummaryError("That couldn't be answered just now.") from exc
+        if res.stop_reason == "refusal":
+            raise SummaryError("That isn't available for this.")
+        yield "message", res
+
+    async def _write(self, prompt_text: str) -> str:
+        return await self._create(INSTRUCTIONS, prompt_text, MAX_OUTPUT_TOKENS, {"effort": "low"})
+
+    async def write_json(self, instructions: str, prompt_text: str, schema: dict, effort: str = "low") -> dict:
+        text = await self._create(
+            instructions,
+            prompt_text,
+            MAX_JSON_TOKENS,
+            {"effort": effort, "format": {"type": "json_schema", "schema": schema}},
+        )
+        try:
+            out = json.loads(text)
+        except ValueError as exc:
+            raise SummaryError("That couldn't be written just now.") from exc
+        if not isinstance(out, dict):
+            raise SummaryError("That couldn't be written just now.")
+        return out
 
 
 def summarizer_from_env() -> Summarizer | None:

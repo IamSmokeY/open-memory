@@ -1,9 +1,19 @@
 {
   "hosting": {
-    "public": "frontend",
+    "public": "site",
+    "cleanUrls": true,
     "headers": [
       {
-        "source": "**",
+        "source": "/_next/static/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "!/_next/static/**",
         "headers": [
           {
             "key": "Cache-Control",
@@ -11,7 +21,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com; frame-src https://apis.google.com https://accounts.google.com https://PROJECT_ID.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+            "value": "default-src 'self'; script-src 'self' SCRIPT_HASHES https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com; frame-src 'self' https://apis.google.com https://accounts.google.com https://PROJECT_ID.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
           },
           {
             "key": "X-Content-Type-Options",
@@ -19,7 +29,7 @@
           },
           {
             "key": "X-Frame-Options",
-            "value": "DENY"
+            "value": "SAMEORIGIN"
           },
           {
             "key": "Referrer-Policy",
@@ -87,12 +97,11 @@
       },
       {
         "source": "/connect",
-        "destination": "/index.html"
+        "destination": "/legacy/index.html"
       }
     ],
     "ignore": [
-      "vendor/build.sh",
-      "biome.json",
+      "legacy/vendor/build.sh",
       "**/.*"
     ]
   }

@@ -180,8 +180,9 @@ automatically.
 
 Search falls back to words when embeddings are unavailable. Enabling
 embeddings sends memory text and semantic queries to OpenAI. Summaries are
-written only when someone asks for one in the viewer, and send the memories
-being summarised to Anthropic.
+written when someone opens a summary or a project page in the viewer, kept
+until the memories they read change, and send the memories being summarised
+to Anthropic.
 
 ## Benchmarks and limitations
 

@@ -310,6 +310,7 @@ RELATED_LIMIT = 5  # related memories listed per saved memory
 RELATED_CANDIDATES = 8
 RELATED_FLOOR = 0.45  # similarity below which a memory isn't worth listing
 RELATED_CHARS = 280  # of each related memory's text
+OPEN_PLANS = 6  # open plans listed per saved memory, beside the related ones
 SEARCH_FLOOR = 0.30  # weakest meaning match a search returns
 RRF_K = 60  # reciprocal rank fusion's usual constant
 FIND_DEPTH = 60  # candidates taken from each list before merging
@@ -2099,6 +2100,38 @@ class GraphStore:
             else:
                 hits = [(r, None) for r in await self._related_rows(db, about_ids, skip)]
             entry["related"] = [_related_entry(r, sim) for r, sim in hits]
+        await self._add_open_plans(db, saved, with_vectors)
+
+    async def _add_open_plans(self, db: Conn, saved: list, with_vectors: list) -> None:
+        """Give each saved memory the plans still open that it may have finished or changed: the
+        closest plans by meaning, then the newest about the same things. They get a list of their
+        own because among everything saved a plan is rarely one of the few closest, so the memory
+        that finishes it would otherwise never be shown it."""
+        open_plan = " AND n.status = 'active' AND n.type = 'plan'"
+        nearest = await self._nearest(db, [v for _, v in with_vectors], OPEN_PLANS, RELATED_FLOOR, open_plan)
+        found = {id(entry): hits for (entry, _), hits in zip(with_vectors, nearest, strict=True)}
+        for entry, _, about_ids in saved:
+            skip = {entry["id"], entry.get("extends"), entry.get("replaced")}
+            hits = [(r, sim) for r, sim in found.get(id(entry), []) if r["id"] not in skip]
+            things = [i for i in dict.fromkeys(about_ids) if i not in (ROOT_ID, ME_ID)]
+            if things and len(hits) < OPEN_PLANS:
+                have = skip | {r["id"] for r, _ in hits}
+                marks = ",".join("?" * len(things))
+                rows = await db.all(
+                    "SELECT DISTINCT n.* FROM edges e JOIN nodes n ON n.owner = e.owner AND n.id = e.from_id "
+                    f"WHERE e.owner = ? AND e.type = 'about' AND e.to_id IN ({marks}) AND n.kind = 'memory'"
+                    f"{open_plan} ORDER BY n.created_at DESC LIMIT ?",
+                    [self.owner, *things, OPEN_PLANS + len(have)],
+                )
+                hits += [(r, None) for r in rows if r["id"] not in have]
+            plans = []
+            for r, sim in hits[:OPEN_PLANS]:
+                plan = _related_entry(r, sim)
+                if r["valid_to"]:
+                    plan["due"] = r["valid_to"]
+                plans.append(plan)
+            if plans:
+                entry["open_plans"] = plans
 
     async def _duplicates_of(
         self, db: Conn, item: dict, vector: list[float] | None, about_ids: list[str]
@@ -2408,6 +2441,55 @@ class GraphStore:
             if not e:
                 raise NotFound(f"there's no {type!r} link from {from_id!r} to {to_id!r}.")
             return await self.delete_edge(e["id"])
+
+    async def supersede(self, old_id: str, new_id: str) -> dict:
+        """Record that one saved memory is the newer version of another, both already there:
+        new --updates--> old, and old is marked superseded. Returns what old's status was."""
+        if old_id == new_id:
+            raise InvalidInput("a memory can't replace itself.")
+        async with self._tx() as db:
+            old = await self._memory_row(db, old_id, "old_id")
+            new = await self._memory_row(db, new_id, "new_id")
+            if old["status"] not in ("active", "done", "dropped"):
+                raise InvalidInput(f"memory {old_id!r} was already replaced or removed.")
+            if new["status"] not in ("active", "done", "dropped"):
+                raise InvalidInput(f"memory {new_id!r} is not current, so it can't be the newer version.")
+            await self._update_node(db, old_id, old["revision"], {"status": "superseded"})
+            affected = [
+                r["from_id"]
+                for r in await db.all(
+                    "SELECT e.from_id FROM edges e JOIN nodes n ON n.owner = e.owner AND n.id = e.from_id "
+                    "WHERE e.owner = ? AND e.type = 'derived_from' AND e.to_id = ? AND n.status = 'active'",
+                    (self.owner, old_id),
+                )
+            ]
+            await self._insert_edge(db, new_id, old_id, "updates")
+            await self._mark_stale(db, affected)
+            return {"old": old_id, "new": new_id, "was": old["status"]}
+
+    async def unsupersede(self, old_id: str, new_id: str, status: str = "active") -> None:
+        """Take a supersede back: the link goes and old is current again, as it was."""
+        if status not in ("active", "done", "dropped"):
+            raise InvalidInput("status is active, done or dropped.")
+        async with self._tx() as db:
+            edge = await db.one(
+                "SELECT id FROM edges WHERE owner = ? AND from_id = ? AND to_id = ? AND type = 'updates'",
+                (self.owner, new_id, old_id),
+            )
+            old = await self._memory_row(db, old_id, "old_id")
+            if not edge or old["status"] != "superseded":
+                raise InvalidInput("that is not the memory it replaced.")
+            await db.run("DELETE FROM edges WHERE owner = ? AND id = ?", (self.owner, edge["id"]))
+            await self._changed(db, "edge", edge["id"], "delete")
+            await self._update_node(db, old_id, old["revision"], {"status": "active"})
+            if status != "active":  # a replaced memory can't go straight back to done or dropped
+                row = await self._memory_row(db, old_id, "old_id")
+                await self._update_node(db, old_id, row["revision"], {"status": status})
+            drawn = await db.all(
+                "SELECT from_id FROM edges WHERE owner = ? AND type = 'derived_from' AND to_id = ?",
+                (self.owner, old_id),
+            )
+            await self._mark_stale(db, [r["from_id"] for r in drawn])
 
     async def forget(
         self, node_id: str, force: bool = False, expected_revision: int | None = None, with_history: bool = False

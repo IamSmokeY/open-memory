@@ -38,16 +38,24 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+      # Everything that runs the checked-out code is built before signing in to Google Cloud, so a build
+      # script never runs with the deploy account at hand.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+          node-version: "24"
+      - name: Build the web app
+        # A release from before the web app has no web folder; its own hosting script needs no build.
+        run: if [ -d web ]; then cd web && npm ci && npm run build; fi
       - name: Build the image
         run: |
           echo "IMG=${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
           docker build --build-arg VERSION="$(git rev-parse --short HEAD)" \
             -t "${REGION}-docker.pkg.dev/${PROJECT_ID}/open-memory/open-memory:$(git rev-parse --short HEAD)" .
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
       - name: Check cloud access
         run: |
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
@@ -58,15 +66,11 @@ jobs:
         run: |
           docker push "$IMG"
           gcloud run deploy "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --image "$IMG" --quiet
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: ${{ !inputs.dry_run }}
-        with:
-          node-version: "24"
       - name: Deploy the viewer to Firebase Hosting
         if: ${{ !inputs.dry_run }}
         run: |
           npm install --global firebase-tools@15.37.0
-          bash ops/deploy-hosting.sh "$PROJECT_ID"
+          WEB_BUILT=1 bash ops/deploy-hosting.sh "$PROJECT_ID"
       - name: Check the live site
         if: ${{ !inputs.dry_run }}
         run: curl --fail --silent --show-error --retry 5 --retry-delay 5 "https://${PROJECT_ID}.web.app/health"
