@@ -97,7 +97,7 @@ export async function converse(
   body: { question: string; subject?: string | null; focus?: string | null; history: { q: string; a: string }[]; images?: { media_type: string; data: string }[] },
   on: (event: AgentEvent) => void,
 ) {
-  await follow((await api<{ id: string }>("/api/ask/start", { ...body, tz: TZ })).id, on);
+  await follow(started(await api<{ id?: string }>("/api/ask/start", { ...body, tz: TZ })), on);
 }
 
 /** Whether a dream is running on the server, or ended within the hour, and which run it is. */
@@ -105,7 +105,12 @@ export const dreamState = () => api<{ id: string | null; running: boolean }>("/a
 
 /** Follow the dream the server is running, from its start: it does not belong to the page that asked for it. */
 export async function followDream(on: (event: AgentEvent) => void) {
-  await follow((await api<{ id: string }>("/api/dream/join", {})).id, on);
+  await follow(started(await api<{ id?: string }>("/api/dream/join", {})), on);
+}
+
+function started(out: { id?: string }) {
+  if (!out.id) throw new Error("That didn't start properly. Check what changed before trying again.");
+  return out.id;
 }
 
 async function follow(id: string, on: (event: AgentEvent) => void) {

@@ -359,7 +359,15 @@ async def _put_back(store: GraphStore, token: str) -> None:
         rows = (await store.get_nodes([old["id"]]))["nodes"]
         if rows:  # gone since: nothing to put back
             now = rows[0]
-            if old.get("revision") is not None and now["revision"] != old["revision"]:
+            # Still as the change left it: by its text where that is known, so that taking a later change
+            # back first (which restores this text under a new revision) leaves this one free to go too.
+            left = old.get("left")
+            moved = (
+                any(now.get(k) != v for k, v in left.items())
+                if left is not None
+                else old.get("revision") is not None and now["revision"] != old["revision"]
+            )
+            if moved:
                 raise InvalidInput(f"{now['label']!r} was changed again since, so it can't be put back as it was.")
             fields = {k: old[k] for k in old.get("fields", ("label", "content")) if old[k] != now.get(k)}
             if fields:
@@ -1564,13 +1572,22 @@ async def _named(store: GraphStore, name, memories: list[dict]) -> dict:
         raise InvalidInput("give the name.")
     shown = {a["id"]: a for m in memories for a in m["about"] if a["label"].casefold() == name.casefold()}
     try:
-        found = [n for n in (await store.find(keywords=[name], kind="entity", limit=12))["nodes"]]
-    except GraphError:  # a name too long to look up by: what is shown is all there is to go on
+        found = [n for n in (await store.find(keywords=[name], kind="entity", limit=5))["nodes"]]
+    except GraphError:  # too long to look up by words; the exact name is still checked below
         found = []
-    exact = [n for n in found if n["label"].casefold() == name.casefold()]
+    async with store._read() as db:  # every thing with exactly this name, however many there are
+        exact = [
+            dict(r)
+            for r in await db.all(
+                "SELECT id, label, type, revision FROM nodes WHERE owner = ? AND kind = 'entity' "
+                "AND LOWER(label) = LOWER(?) LIMIT 5",
+                (store.owner, name),
+            )
+        ]
     same = set(shown) | {n["id"] for n in exact}  # two people can share a name: then it is theirs to say which
     if len(same) == 1:
         return next(iter(shown.values())) if shown else exact[0]
+    found = found or exact
     if not found:
         raise InvalidInput(f"nothing is named {name!r}.")
     raise InvalidInput(f"{name!r} could be: {', '.join(n['label'] for n in found)}. Ask which one they mean.")
@@ -1768,6 +1785,8 @@ RUNS_AT_ONCE = 3
 async def run(owner: str, events: AsyncIterator[dict]) -> dict:
     """Start a reply (the events of converse or follow) and give the id to read it by."""
     _swept()
+    if sum(1 for who, _ in _RUNS if who == owner) >= 40:  # finished ones are kept a few minutes to be read
+        raise InvalidInput("Too much was asked at once. Give it a few minutes.")
     if sum(1 for (who, _), r in _RUNS.items() if who == owner and not r["done"]) >= RUNS_AT_ONCE:
         raise InvalidInput("Still working on the last things you asked. Give it a moment.")
     this: dict = {"events": [], "done": False, "ended": 0.0, "more": asyncio.Condition()}
@@ -2054,7 +2073,7 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
         def fixed(text: str | None) -> str:
             text = text or ""
             held = [
-                m.span() for m in re.finditer(r"\S*(?:@|://|www\.|\.[a-z]{2,}/)\S*", text)
+                m.span() for m in re.finditer(r"\S*(?:@|://|www\.|\.[a-z]{2,}[/?])\S*", text, re.I)
             ]  # addresses and links stay
 
             def swap(m: re.Match) -> str:
@@ -2078,7 +2097,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             except GraphError as exc:
                 failed = f" It stopped at {r['label']!r}: {exc}"
                 break
-            was.append({"id": r["id"], "label": r["label"], "content": r["content"], "revision": r["revision"] + 1})
+            left = {k: v for k, v in new.items() if v != r[k]}
+            was.append({"id": r["id"], "label": r["label"], "content": r["content"], "left": left})
         done = {r["id"] for r in was}
         for m in memories:
             if m["id"] in done:
@@ -2333,7 +2353,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             )
         await _edit(store, picked, {k: v for k, v in new.items() if v})
         kept = {"id": picked["id"], "label": full["label"], "content": full["content"]}
-        token = _keep(store, [{**kept, "revision": picked["revision"], "fields": [k for k, v in new.items() if v]}])
+        left = {k: v for k, v in new.items() if v}
+        token = _keep(store, [{**kept, "left": left, "fields": list(left)}])
         picked.update({k: v for k, v in new.items() if v})
         changes.append({"kind": "edited", "label": picked["label"], "id": picked["id"], "before": token})
         return "Edited."

@@ -288,9 +288,8 @@ async def test_undoing_an_edit_leaves_a_later_edit_alone(store):
     await store.edit(
         memories[0]["id"], {"content": "The desk is oak, 140 cm wide."}, expected_revision=memories[0]["revision"]
     )
-    with pytest.raises(InvalidInput):
-        await home.undo(store, changes[0])
-    assert await content(store, memories[0]["id"]) == ("Oak desk", "The desk is oak, 140 cm wide.")
+    await home.undo(store, changes[0])  # only the title goes back; the text changed since is not touched
+    assert await content(store, memories[0]["id"]) == ("Desk", "The desk is oak, 140 cm wide.")
 
 
 async def test_squash_leaves_finished_plans_and_mixed_kinds_apart(store):
@@ -481,3 +480,15 @@ async def test_any_number_of_pages_can_read_a_dream():
             await home.read("tester", "dream.other", 0, wait=0.05)
     finally:
         del home._JOBS["tester"]
+
+
+async def test_two_edits_of_one_memory_are_taken_back_in_reverse_order(store):
+    await store.remember([{"label": "Desk", "content": "The desk is oak."}])
+    memories = await shown(store)
+    _, first = await act(store, "edit", {"n": 1, "text": "The desk is oak, 140 cm wide."}, memories)
+    _, second = await act(store, "edit", {"n": 1, "text": "The desk is oak, 150 cm wide."}, memories)
+    with pytest.raises(InvalidInput):
+        await home.undo(store, first[0])
+    await home.undo(store, second[0])
+    await home.undo(store, first[0])
+    assert (await content(store, memories[0]["id"]))[1] == "The desk is oak."
