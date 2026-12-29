@@ -470,15 +470,18 @@ function omKeepPlaces() {
   try {
     const out = {};
     for (const n of all.values()) if (n.x !== undefined) out[n.id] = [Math.round(n.x), Math.round(n.y), Math.round(n.z)];
-    localStorage.om_places = JSON.stringify(out);
+    // A page that never drew the graph (the consent screen) has nothing to keep, and must not wipe what is kept.
+    if (Object.keys(out).length) localStorage.om_places = JSON.stringify(out);
   } catch {}
 }
 window.addEventListener("pagehide", omKeepPlaces);
 
 // The page around the graph has the account menu; its "Connected apps" opens the window here, and
 // is told while that window is up so it can step out of the way.
-window.omConnect = () => {
-  openConnect();
+window.omConnect = async () => {
   window.parent.omModal?.(true);
+  // The instructions differ with and without sign-in, so they wait until this page knows which it is.
+  for (let i = 0; i < 40 && !window.omKnown; i++) await new Promise((r) => setTimeout(r, 100));
+  openConnect();
 };
 $("connect-dialog").addEventListener("close", () => window.parent.omModal?.(false));

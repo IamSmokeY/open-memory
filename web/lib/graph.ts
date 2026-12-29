@@ -19,7 +19,16 @@ export const graph = {
   close: () => hooks()?.omClose?.(),
   fly: (id: string) => hooks()?.omFly?.(id),
   /** Open the window that lists connected apps and how to connect one. */
-  connect: () => hooks()?.omConnect?.(),
+  connect() {
+    // The graph's page may still be loading when the menu is first opened.
+    let tries = 0;
+    const go = () => {
+      const g = hooks();
+      if (g?.omConnect) g.omConnect();
+      else if (++tries < 40) setTimeout(go, 150);
+    };
+    go();
+  },
   /** Light one thing and what it touches, while the pointer is on its line. */
   hover: (id: string | null) => hooks()?.omHover?.(id),
   /** Light these and dim the rest, while the pointer is on what they belong to; null lights everything again. */

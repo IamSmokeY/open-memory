@@ -318,3 +318,103 @@ async def test_a_picture_must_come_from_a_memory():
         home._show({"kind": "image", "url": "https://evil.example/x.png?q=secret"}, held)
     with pytest.raises(InvalidInput):
         home._show({"kind": "choices", "title": "Pick?", "options": "Yes"})
+
+
+async def test_a_long_memory_is_read_whole_before_it_is_rewritten(store):
+    long = "The plan has many parts. " * 30 + "The last part is the room number 4417."
+    await store.remember([{"label": "Trip plan", "content": long}])
+    memories = await shown(store)
+    new = "The plan has many parts. " * 24  # as long as the part that was shown
+    with pytest.raises(InvalidInput) as refused:
+        await act(store, "edit", {"n": 1, "text": new}, memories)
+    assert "4417" in str(refused.value)  # it is given the rest, and the next edit is made knowing it
+    assert (await content(store, memories[0]["id"]))[1] == long
+    out, _ = await act(store, "edit", {"n": 1, "text": new + " Room 4417."}, memories)
+    assert out == "Edited."
+
+
+async def test_respell_leaves_addresses_and_links_alone(store):
+    text = "Ashaa wrote from Ashaa.rao@example.org about https://example.org/?user=Ashaa&doc=12."
+    await store.remember([{"label": "Note from Ashaa", "content": text}])
+    await act(store, "respell", {"wrong": "Ashaa", "right": "Asha"}, await shown(store))
+    memories = await shown(store)
+    assert memories[0]["label"] == "Note from Asha"
+    assert memories[0]["content"] == text.replace("Ashaa wrote", "Asha wrote")
+
+
+async def test_an_older_change_is_not_undone_over_a_newer_one(store):
+    await store.remember([{"label": "File taxes", "content": "File taxes.", "type": "plan"}])
+    memories = await shown(store)
+    _, first = await act(store, "due", {"n": 1, "date": "2030-03-01"}, memories)
+    await home._revision(store, first[0])
+    _, second = await act(store, "due", {"n": 1, "date": "2030-03-05"}, memories)
+    await home._revision(store, second[0])
+    with pytest.raises(InvalidInput):
+        await home.undo(store, first[0])
+    await home.undo(store, second[0])
+    assert (await shown(store))[0]["valid_to"].startswith("2030-03-01")
+
+
+async def test_a_replacement_is_not_undone_once_it_was_replaced_again(store):
+    await store.remember([{"label": "Rent", "content": "Rent is 900."}])
+    memories = await shown(store)
+    _, first = await act(store, "save", {"n": 1, "title": "Rent", "text": "Rent is 950."}, memories)
+    await home._revision(store, first[0])
+    memories = await shown(store)
+    await act(store, "save", {"n": 1, "title": "Rent", "text": "Rent is 990."}, memories)
+    with pytest.raises(InvalidInput):
+        await home.undo(store, first[0])
+    assert [m["content"] for m in await shown(store)] == ["Rent is 990."]
+
+
+async def test_rewording_a_finished_plan_leaves_it_finished(store):
+    await store.remember([{"label": "Renew passport", "content": "Renew the passport.", "type": "plan"}])
+    memories = await shown(store)
+    await act(store, "plan", {"n": 1, "status": "done"}, memories)
+    args = {"n": 1, "title": "Renew passport", "text": "Renew the passport at the main office.", "type": "plan"}
+    _, changes = await act(store, "save", args, memories)
+    assert await status(store, changes[0]["id"]) == "done"
+
+
+async def test_a_memory_changed_elsewhere_is_not_replaced(store):
+    await store.remember([{"label": "Buy a lamp", "content": "Buy a lamp.", "type": "plan"}])
+    memories = await shown(store)
+    await store.edit(memories[0]["id"], {"status": "done"})  # another app closes it meanwhile
+    with pytest.raises(InvalidInput):
+        await act(store, "save", {"n": 1, "title": "Buy a lamp", "text": "Buy a desk lamp.", "type": "plan"}, memories)
+    assert await status(store, memories[0]["id"]) == "done"
+
+
+async def test_a_name_two_things_share_is_never_guessed(store):
+    await store.remember(
+        [{"label": "Alex called", "content": "Alex called.", "about": [{"name": "Alex", "type": "person"}]}]
+    )
+    await store.remember(
+        [
+            {
+                "label": "Alex invoiced",
+                "content": "Alex invoiced.",
+                "about": [{"name": "Alex", "type": "organization", "new": True}],
+            }
+        ]
+    )
+    memories = [m for m in await shown(store) if m["label"] == "Alex called"]
+    with pytest.raises(InvalidInput):
+        await home._named(store, "Alex", memories)
+
+
+def test_details_count_mail_addresses_and_a_picture_needs_the_whole_address():
+    assert "kim@example.org" in home._details("Write to Kim@example.org.")
+    held = [{"label": "Chart", "content": "See https://example.org.invalid/file for it."}]
+    with pytest.raises(InvalidInput):
+        home._show({"kind": "image", "title": "x", "url": "https://example.org"}, held)
+
+
+async def test_the_home_page_and_a_summary_window_load(store):
+    await store.remember(
+        [{"label": "Tea at four", "content": "Tea is at four.", "about": [{"name": "Tea", "type": "project"}]}]
+    )
+    page = await home.home(store, "Asia/Kolkata", None)
+    assert page["periods"] and "projects" in page
+    first, last = home.window("7d", "Asia/Kolkata", None)
+    assert first < last

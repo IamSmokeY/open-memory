@@ -206,7 +206,7 @@ function Shown({ block, live, waiting, say }: { block: Show; live: boolean; wait
     return (
       <figure className="shown">
         <a href={block.url} target="_blank" rel="noreferrer noopener">
-          <img src={block.url} alt={block.title} referrerPolicy="no-referrer" loading="lazy" />
+          <img src={block.url} alt={block.title} referrerPolicy="no-referrer" loading="lazy" onError={(e) => ((e.currentTarget.closest("figure") as HTMLElement).hidden = true)} />
         </a>
         {block.title && <figcaption>{block.title}</figcaption>}
       </figure>

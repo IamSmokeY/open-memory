@@ -57,7 +57,7 @@ export type Show =
   | { kind: "choices"; title: string; options: string[]; answer: number | null }
   | { kind: "image"; title: string; url: string }
   | { kind: "links"; title: string; items: { title: string; url: string }[] };
-export type Change = { kind: string; label: string; id: string; to?: string; before?: string | null };
+export type Change = { kind: string; label: string; id: string; to?: string; before?: string | null; rev?: number };
 export type AgentEvent =
   | { type: "step"; text: string; subject?: string | null; fresh?: boolean; stage?: number }
   | { type: "stages"; titles: string[] }

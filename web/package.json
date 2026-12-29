@@ -6,7 +6,7 @@
     "sync": "node scripts/sync-graph.mjs",
     "dev": "npm run sync && next dev",
     "build": "npm run sync && next build",
-    "start": "next start"
+    "start": "npx --yes serve out"
   },
   "dependencies": {
     "next": "16.5.3",

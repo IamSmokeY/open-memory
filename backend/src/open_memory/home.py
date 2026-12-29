@@ -587,9 +587,25 @@ def _read_state(memories: list[dict]) -> dict[str, str]:
     return read
 
 
+def _quoted(label: str) -> str:
+    """A saved title as it goes into a note for the agent: short, on one line, with nothing that closes the quote."""
+    return html.escape(re.sub(r"\s+", " ", label or "")[:80].replace('"', "'"), quote=False)
+
+
+def _ends(text: str, most: int) -> str:
+    """A long reply cut to its start and its end: the end is where it asked its question."""
+    if len(text) <= most:
+        return text
+    return f"{text[: most // 2]}\n…\n{text[-(most // 2) :]}"
+
+
+def _shown_chars(memories: list[dict]) -> int:
+    return 600 if len(memories) <= 150 else 300
+
+
 def _blocks(memories: list[dict], tz: str | None, first: int = 1) -> str:
     zone = _zone(tz)
-    chars = 600 if len(memories) <= 150 else 300
+    chars = _shown_chars(memories)
     parts = []
     for n, m in enumerate(memories, first):
         saved = _zone_date(m["created_at"], zone).strftime("%Y-%m-%d %H:%M")
@@ -1083,7 +1099,7 @@ async def converse(
         memories.insert(0, source)
     talk = "".join(
         f"\n\n<earlier>\n<said>{html.escape(str(h['q'])[:500])}</said>\n"
-        f"<reply>{html.escape(str(h['a'])[:1500])}</reply>\n</earlier>"
+        f"<reply>{html.escape(_ends(str(h['a']), 1500))}</reply>\n</earlier>"
         for h in earlier
     )
     scope = f" It is said on the page about {about['label']}." if about is not None else ""
@@ -1204,7 +1220,12 @@ async def converse(
                 log.warning("agent tool %s got bad arguments: %r", call.name, exc)
                 bad = "those arguments are not in the shape this tool takes."
                 results.append({"type": "tool_result", "tool_use_id": call.id, "content": bad, "is_error": True})
+            except Exception:  # one tool failing is not the turn failing: what was changed before it stands
+                log.exception("agent tool %s failed", call.name)
+                bad = "that did not work; leave it and carry on."
+                results.append({"type": "tool_result", "tool_use_id": call.id, "content": bad, "is_error": True})
             for change in changes[before:]:
+                await _revision(store, change)
                 yield {"type": "change", "change": change}
         said = {c.id: c for c in calls}
         used_tools += [
@@ -1313,9 +1334,36 @@ async def plan(store: GraphStore, node: str, status: str | None = None, due: str
     return {"ok": True, "id": node, "label": row["label"], "before": {"status": row["status"], "due": row["valid_to"]}}
 
 
+# Changes to one memory or name, undone only while it is still as the change left it.
+_STAMPED = ("done", "dropped", "removed", "reopened", "saved", "changed", "versioned", "renamed", "moved")
+
+
+async def _revision(store: GraphStore, change: dict) -> None:
+    if change.get("kind") not in _STAMPED:
+        return
+    async with store._read() as db:
+        row = await db.one("SELECT revision FROM nodes WHERE owner = ? AND id = ?", (store.owner, change["id"]))
+    if row is not None:
+        change["rev"] = row["revision"]
+
+
+async def _current(store: GraphStore, memory: dict) -> None:
+    """Refuse to build on a memory that another app changed while this turn was running."""
+    async with store._read() as db:
+        row = await db.one("SELECT status FROM nodes WHERE owner = ? AND id = ?", (store.owner, memory["id"]))
+    if row is None or row["status"] != memory["status"]:
+        raise InvalidInput("that memory was changed somewhere else just now. Search again before changing it.")
+
+
 async def undo(store: GraphStore, change: dict) -> dict:
     """Take back one change the conversation made."""
     kind, node = change.get("kind"), _text(change.get("id"), 64)
+    rev = change.get("rev")
+    if type(rev) is int and kind in _STAMPED:
+        async with store._read() as db:
+            row = await db.one("SELECT revision FROM nodes WHERE owner = ? AND id = ?", (store.owner, node))
+        if row is None or row["revision"] != rev:
+            raise InvalidInput("that was changed again since, so it can't be taken back from here.")
     if kind in ("done", "dropped", "removed"):
         was = _text(change.get("before"), 20)
         if kind == "removed":  # back to current first; a removed memory can't go straight to done
@@ -1334,6 +1382,10 @@ async def undo(store: GraphStore, change: dict) -> dict:
         old, _, was = _text(change.get("before"), 80).partition("|")
         await store.unsupersede(old, node, was or "active")
     elif kind == "squashed" and change.get("before"):
+        async with store._read() as db:
+            row = await db.one("SELECT status FROM nodes WHERE owner = ? AND id = ?", (store.owner, node))
+        if row is None or row["status"] == "superseded":
+            raise InvalidInput("that was changed again since, so it can't be taken back from here.")
         folded = [p.partition("|") for p in _text(change.get("before"), 400).split(",") if p.strip("|")]
         if not folded:
             raise InvalidInput("that change can't be taken back here.")
@@ -1389,12 +1441,13 @@ async def _source_leads(store: GraphStore, source: dict) -> tuple[list[str], lis
             if newer is not None and newer["status"] in ("active", "done", "dropped"):
                 ids.append(newer["id"])
                 notes.append(
-                    f'It backed "{m["label"]}", which was replaced by "{newer["label"]}" below: attach it to that.'
+                    f'It backed "{_quoted(m["label"])}", which was replaced by "{_quoted(newer["label"])}" below: '
+                    "attach it to that."
                 )
             else:
                 notes.append(
-                    f'It backed "{m["label"]}", a memory they removed, which is hidden and not deleted. It is a '
-                    "leftover of that, with nothing to attach it to: leave it, and say so, unless they ask to "
+                    f'It backed "{_quoted(m["label"])}", a memory they removed, which is hidden and not deleted. '
+                    "It is a leftover of that, with nothing to attach it to: leave it, and say so, unless they ask to "
                     "delete leftovers."
                 )
         if backed:
@@ -1472,7 +1525,12 @@ def _show(args: dict, memories: list[dict] | None = None) -> dict:
     if kind == "image":
         url = _web(args.get("url"), secure=True)
         # The page loads a picture by itself, so its address has to be one a memory holds, never one made up.
-        if not any(url in f"{m.get('label')} {m.get('content') or ''}" for m in memories or []):
+        held = {
+            u.rstrip(".,;:!?'\"")
+            for m in memories or []
+            for u in re.findall(r"https://[^\s)>\]]+", f"{m.get('label')} {m.get('content') or ''}")
+        }
+        if url.rstrip(".,;:!?'\"") not in held:
             raise InvalidInput("a picture's address has to be copied exactly from a memory.")
         return {"kind": "image", "title": title, "url": url}
     if kind == "links":
@@ -1493,12 +1551,11 @@ async def _named(store: GraphStore, name, memories: list[dict]) -> dict:
     if not name:
         raise InvalidInput("give the name.")
     shown = {a["id"]: a for m in memories for a in m["about"] if a["label"].casefold() == name.casefold()}
-    if len(shown) == 1:
-        return next(iter(shown.values()))
     found = [n for n in (await store.find(keywords=[name], kind="entity", limit=5))["nodes"]]
     exact = [n for n in found if n["label"].casefold() == name.casefold()]
-    if len(exact) == 1 and len(shown) < 2:
-        return exact[0]
+    same = set(shown) | {n["id"] for n in exact}  # two people can share a name: then it is theirs to say which
+    if len(same) == 1:
+        return next(iter(shown.values())) if shown else exact[0]
     if not found:
         raise InvalidInput(f"nothing is named {name!r}.")
     raise InvalidInput(f"{name!r} could be: {', '.join(n['label'] for n in found)}. Ask which one they mean.")
@@ -1517,6 +1574,7 @@ DREAM_SUBJECTS = 16
 def _details(text: str | None) -> set[str]:
     """The figures, dates and addresses in a memory: what must not go missing when it is rewritten."""
     found = {u.rstrip(".,;:!?'\"") for u in re.findall(r"https?://[^\s)>\]]+", text or "")}
+    found |= {a.lower() for a in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text or "")}
     for n in re.findall(r"\d+(?:[.,:/-]\d+)*", re.sub(r"https?://\S+", " ", text or "")):
         if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", n):
             continue  # a date written with slashes is often written out in words in the new text
@@ -1678,6 +1736,8 @@ async def _dream_job(
         await put({"type": "error", "text": "The dream stopped on an error. What it changed so far is kept."})
     finally:
         async with job["more"]:
+            if not job["events"] or job["events"][-1].get("type") not in ("done", "error"):
+                job["events"].append({"type": "error", "text": "The dream was stopped. What it changed is kept."})
             job["done"], job["ended"] = True, time.time()
             job["more"].notify_all()
 
@@ -1758,8 +1818,11 @@ async def _dream_stages(
                 # its words and questions wait for the report, when the whole run can be read and answered
             if subject:
                 went["subjects"][subject] = _now()
-        except (GraphError, SummaryError) as exc:
-            log.warning("dream pass over %s failed: %s", subject or label, exc)
+        except Exception as exc:  # whatever went wrong, what was changed so far is still checked below
+            if isinstance(exc, GraphError | SummaryError):
+                log.warning("dream pass over %s failed: %s", subject or label, exc)
+            else:
+                log.exception("dream pass over %s failed", subject or label)
             missed.append(label)
             went["missed"] += 1
             if len(missed) == at + 1 and (len(missed) >= 3 or at + 1 == len(passes)):
@@ -1887,9 +1950,15 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             )
 
         def fixed(text: str | None) -> str:
-            return word.sub(lambda _: right, text or "")
+            text = text or ""
+            held = [m.span() for m in re.finditer(r"\S*(?:@|://|www\.)\S*", text)]  # addresses and links stay
 
-        hits = [dict(r) for r in rows if word.search(r["label"]) or word.search(r["content"] or "")]
+            def swap(m: re.Match) -> str:
+                return m.group(0) if any(a <= m.start() < b for a, b in held) else right
+
+            return word.sub(swap, text)
+
+        hits = [dict(r) for r in rows if fixed(r["label"]) != r["label"] or fixed(r["content"]) != (r["content"] or "")]
         if not hits:
             return f"No memory has {wrong!r} in it."
         long = [r["label"] for r in hits if len(fixed(r["label"])) > 80]
@@ -2010,6 +2079,7 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             old = _picked(args, memories)
             if old.get("loose") or old["status"] not in ("active", "done", "dropped"):
                 raise InvalidInput("n must be a current memory.")
+            await _current(store, old)
             item["replaces"] = old["id"]
             item["about"] = item["about"] or [{"id": a["id"]} for a in old["about"]]
             if "valid_to" not in item and old.get("valid_to"):
@@ -2030,6 +2100,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
         was_status = old["status"] if old is not None else ""
         if old is not None:
             old["status"] = "superseded"
+            if was_status in ("done", "dropped"):  # rewording a finished plan does not reopen it
+                await store.edit(entry["id"], {"status": was_status})
         changes.append(
             {
                 "kind": "changed" if "replaces" in item else "saved",
@@ -2052,6 +2124,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
                 raise InvalidInput("every one must be a current memory: not an insight, and not a finished plan.")
         if len({m["type"] for m in olds}) > 1 or len({m.get("valid_to") or "" for m in olds}) > 1:
             raise InvalidInput("they are different kinds of memory, or plans with different dates; leave them apart.")
+        for m in olds:
+            await _current(store, m)
         first = olds[0]
         item = {"label": title, "content": text, "replaces": first["id"]}
         if first.get("valid_to"):
@@ -2103,8 +2177,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
         memory = _picked({"n": args.get("to")}, memories)
         if picked.get("type") != "source" or not picked.get("loose"):
             raise InvalidInput("n must be a source.")
-        if memory.get("loose"):
-            raise InvalidInput("to must be a memory.")
+        if memory.get("loose") or memory["status"] not in ("active", "done", "dropped"):
+            raise InvalidInput("to must be a current memory.")
         async with store._tx() as db:
             made = await store._insert_edge(db, memory["id"], picked["id"], "supported_by")
         if not made.get("created"):
@@ -2142,9 +2216,13 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             full = await db.one(
                 "SELECT label, content FROM nodes WHERE owner = ? AND id = ?", (store.owner, picked["id"])
             )
-        if new["content"] and len(full["content"] or "") > 600 and len(new["content"]) < len(full["content"]) / 2:
+        if new["content"] and len(full["content"] or "") > _shown_chars(memories) and not picked.get("read"):
+            picked["read"] = True  # once it has the whole text, the next edit is made knowing all of it
             raise InvalidInput(
-                "that memory is much longer than the part shown, so rewriting it would lose the rest; leave it."
+                "only the start of that memory was shown, so this rewrite would lose the rest. Its whole text "
+                "is below. Edit again with the whole new text, keeping every part that still holds.\n<memory>\n"
+                + html.escape(full["content"], quote=False)
+                + "\n</memory>"
             )
         await _edit(store, picked, {k: v for k, v in new.items() if v})
         kept = {"id": picked["id"], "label": full["label"], "content": full["content"]}

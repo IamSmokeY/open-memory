@@ -10,6 +10,9 @@ const to = join(here, "..", "public", "legacy");
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 cpSync(join(from, "vendor"), join(to, "vendor"), { recursive: true });
+// The install manifest and its icons are the original viewer's, served from the top of the site.
+for (const name of ["manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"])
+  cpSync(join(from, name), join(to, "..", name));
 
 // Inside this app the panel over the graph holds the summary, the feed and search, so the
 // viewer's own top bar and feed are hidden.
@@ -30,7 +33,10 @@ if (!source.includes(dot)) throw new Error("sync-graph: the dot material in app.
 const opened = "  selectedId = id;\n";
 const closed = "  selectedId = null;\n  hoverId = null;\n";
 if (!source.includes(opened) || !source.includes(closed)) throw new Error("sync-graph: select or closePanel in app.js has changed");
+const known = "authEnabled = Boolean(me.auth_enabled);";
+if (!source.includes(known)) throw new Error("sync-graph: the sign-in check in app.js has changed");
 const script = source
+  .replace(known, `${known}\n  window.omKnown = true;`)
   .replace(opened, `${opened}  window.parent.omSelected?.(id, all.get(id)?.label, all.get(id)?.kind);\n`)
   .replace(closed, `${closed}  window.parent.omSelected?.(null);\n`)
   .replaceAll('"/vendor/', '"/legacy/vendor/')

@@ -9,7 +9,8 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Open Memory",
   description: "One memory for all your AI assistants.",
-  icons: { icon: "/logo.svg" },
+  icons: { icon: "/logo.svg", apple: "/apple-touch-icon.png" },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };

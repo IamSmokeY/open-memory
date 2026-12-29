@@ -37,9 +37,11 @@ function Account({ me }: { me: Me }) {
       <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
     </svg>
   );
+  const [stuck, setStuck] = useState(false);
   const signOut = async () => {
-    await fetch("/api/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
-    location.reload();
+    const res = await fetch("/api/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
+    if (res?.ok) location.reload();
+    else setStuck(true);
   };
   return (
     <div className="account" ref={box}>
@@ -66,7 +68,7 @@ function Account({ me }: { me: Me }) {
           </button>
           {p && (
             <button type="button" className="out" onClick={signOut}>
-              Sign out
+              {stuck ? "Couldn't sign out. Try again" : "Sign out"}
             </button>
           )}
           {me.version && <small className="version">{me.version}</small>}
@@ -101,7 +103,10 @@ function Frame({ me, children }: { me: Me; children: React.ReactNode }) {
     // Whatever is open in the graph is also what the agent takes "this" to mean.
     const told = (id: string | null, label?: string, kind?: string) => {
       const was = showing.current;
+      if (id && id === was) return; // the graph redrew with the same thing open: what is tagged stays
       showing.current = id;
+      // On a phone the panel covers the graph, so it steps aside for what was just opened.
+      if (id && window.innerWidth <= 720) setShut(true);
       setOpened(id);
       if (id && label) setPick({ kind: kind === "entity" ? "subject" : "memory", id, label, from: "graph" });
       // Closed, or something the graph has no name for: what was picked from the graph before no longer stands.
@@ -207,6 +212,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
         () => setWho("in"), // unreachable server: the pages say so themselves
       );
   }, []);
+  useEffect(() => {
+    if (who !== "in") return;
+    const mine = me.profile?.email ?? "";
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/me", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (now) => {
+            if (now && ((now.auth_enabled && !now.signed_in) || (now.profile?.email ?? "") !== mine)) location.reload();
+          },
+          () => {},
+        );
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [who, me]);
   if (who === "wait") return null;
   if (who === "out") return <iframe className="graph" title="Sign in" src="/legacy/index.html" />;
   return (

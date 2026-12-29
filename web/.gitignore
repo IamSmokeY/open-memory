@@ -42,3 +42,8 @@ next-env.d.ts
 
 # the graph viewer, copied from ../frontend by scripts/sync-graph.mjs
 /public/legacy
+
+# copied from frontend/ by scripts/sync-graph.mjs
+/public/manifest.webmanifest
+/public/apple-touch-icon.png
+/public/icon-*.png

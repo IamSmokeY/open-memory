@@ -169,7 +169,7 @@ function Trend({ projects, hot, onHot, onOpen }: { projects: Project[]; hot: str
   const at = (v: number, i: number): [number, number] => [(i / (n - 1)) * W, H - 3 - (v / top) * (H - 10)];
   return (
     <div className="trend">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" onClick={onOpen}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="button" tabIndex={0} aria-label="Open the chart" onClick={onOpen} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen())}>
         {[0.25, 0.5, 0.75].map((f) => (
           <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} className="rule" />
         ))}

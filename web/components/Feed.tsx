@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { graph } from "@/lib/graph";
 import { colorOf, plural } from "@/lib/format";
+import { useStore } from "@/lib/store";
 
 // The colours the graph gives each kind of memory.
 const TYPE: Record<string, string> = {
@@ -43,6 +44,7 @@ export function Feed() {
   const [failed, setFailed] = useState("");
   const loading = useRef(false);
   const end = useRef<HTMLDivElement>(null);
+  const { version } = useStore();
 
   const url = useCallback(
     (before?: string | null) => {
@@ -54,9 +56,17 @@ export function Feed() {
     [only],
   );
 
+  // Which list is on screen: a page asked for under another filter, or before a change, is not added to it.
+  const list = useRef(0);
+  const asked = useRef<typeof url | null>(null);
   useEffect(() => {
     let live = true;
-    setItems(null);
+    const mine = ++list.current;
+    loading.current = false;
+    setNext(null);
+    // Another filter starts from nothing; after a change to memory the list stays up while it reloads.
+    if (asked.current !== url) setItems(null);
+    asked.current = url;
     api<Page>(url())
       .then((out) => {
         if (!live) return;
@@ -68,13 +78,15 @@ export function Feed() {
     return () => {
       live = false;
     };
-  }, [url]);
+  }, [url, version]);
 
   const more = useCallback(() => {
     if (!next || loading.current) return;
     loading.current = true;
+    const mine = list.current;
     api<Page>(url(next))
       .then((out) => {
+        if (mine !== list.current) return;
         setItems((now) => {
           const have = new Set((now || []).map((i) => i.id));
           return [...(now || []), ...out.items.filter((i) => !have.has(i.id))];
@@ -83,7 +95,7 @@ export function Feed() {
       })
       .catch(() => {})
       .finally(() => {
-        loading.current = false;
+        if (mine === list.current) loading.current = false;
       });
   }, [next, url]);
 

@@ -97,7 +97,7 @@ function lastVisit() {
   let seen: { last?: number; prev?: number } = {};
   try {
     const kept = JSON.parse(localStorage.getItem("om.visit") || "{}");
-    if (kept && Number.isFinite(kept.last)) seen = { last: kept.last, prev: Number.isFinite(kept.prev) ? kept.prev : undefined };
+    if (kept && Number.isFinite(kept.last) && kept.last > 0 && kept.last <= now) seen = { last: kept.last, prev: Number.isFinite(kept.prev) && kept.prev > 0 && kept.prev <= now ? kept.prev : undefined };
   } catch {}
   if (!seen.last || now - seen.last > 30 * 60e3) seen.prev = seen.last || now - 864e5;
   seen.last = now;
@@ -147,7 +147,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     asked.current.add(key);
     setBriefs((b) => ({ ...b, [key]: { loading: true } }));
     api<Brief>("/api/brief", { period: key, tz: TZ, since: since.current })
-      .then((data) => setBriefs((b) => ({ ...b, [key]: { data, fresh: !data.kept } })))
+      // Nothing left in the period (its memories were removed since): an empty summary, not a broken one.
+      .then((data) => setBriefs((b) => ({ ...b, [key]: { data: { ...data, summary: data.summary ?? "", entries: data.entries ?? [] }, fresh: !data.kept } })))
       .catch((exc) => {
         asked.current.delete(key);
         setBriefs((b) => ({ ...b, [key]: { error: exc.message } }));
@@ -240,6 +241,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           },
           () => {},
         );
+      const lastRun = kept.get("om.dream");
       const again = async (tries: number): Promise<void> => {
         // The line to a dream broke, not the dream: it runs on the server, which keeps a finished run's
         // report for an hour, so the page looks for the run and follows it again from the start.
@@ -248,8 +250,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const state = await dreamState().catch(() => null);
           if (!state) continue; // the server is still coming back
           if (!state.id) break; // it restarted, and the run went with it
+          // The run on the server is an earlier one already seen: this one never started.
+          if (!joining && !state.running && state.id === lastRun) throw new Error("The dream couldn't start. Try again in a minute.");
           patch(id, (t) => ({ ...t, steps: [], found: [], seen: [], text: "", changes: [], shows: [], stages: undefined }));
-          return followDream(on).then(seenIt, (exc) => (tries > 1 ? again(tries - 1) : Promise.reject(exc)));
+          // A long run outlasts any one connection: while it is still running the page keeps joining it again.
+          return followDream(on).then(seenIt, (exc) => (state.running ? again(tries) : tries > 1 ? again(tries - 1) : Promise.reject(exc)));
         }
         throw new Error("The dream was cut off because the server restarted. Everything it changed up to then is kept. Start it again to carry on.");
       };
@@ -304,7 +309,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const undo = useCallback(
     (turn: number, change: Change) => {
-      api("/api/undo", { kind: change.kind, id: change.id, before: change.before ?? null })
+      api("/api/undo", { kind: change.kind, id: change.id, before: change.before ?? null, rev: change.rev ?? null })
         .then(() => {
           patch(turn, (t) => ({ ...t, changes: t.changes.map((c) => (c === change ? { ...c, undone: true } : c)) }));
           refresh();

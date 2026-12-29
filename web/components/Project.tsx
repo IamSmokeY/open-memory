@@ -17,9 +17,11 @@ export function ProjectPage() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [stale, setStale] = useState(false);
+  const showing = useRef(id);
 
   useEffect(() => {
     let live = true;
+    showing.current = ""; // a report still on its way for the last project is not this one's
     setSubject(null);
     setReport(null);
     setError(null);
@@ -38,7 +40,6 @@ export function ProjectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const showing = useRef(id);
   // Written once when the page opens; after a change it is kept and marked, not rewritten.
   const write = () => {
     setStale(false);
@@ -46,7 +47,7 @@ export function ProjectPage() {
     const asked = id; // a report that lands after the page moved to another project is not this one's
     showing.current = id;
     api<Report>("/api/report", { subject: id, tz: TZ })
-      .then((r) => showing.current === asked && setReport({ ...r, fresh: !r.kept }))
+      .then((r) => showing.current === asked && setReport({ ...r, stands: r.stands ?? "", open: r.open ?? [], decided: r.decided ?? [], timeline: r.timeline ?? [], fresh: !r.kept }))
       .catch((exc) => showing.current === asked && setError(exc.message));
   };
   useEffect(() => {

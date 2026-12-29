@@ -104,6 +104,7 @@ class UndoRequest(BaseModel):
     kind: str = Field(max_length=20)
     id: str = Field(max_length=64)
     before: str | None = Field(None, max_length=5000)
+    rev: int | None = None
 
 
 SECURITY_HEADERS = {

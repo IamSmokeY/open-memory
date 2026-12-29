@@ -505,3 +505,11 @@ button.face:hover { color: var(--ink); box-shadow: 0 0 0 2px var(--line); }
 .account-menu > button.out { color: #b3382c; }
 .account-menu .version { padding: 6px 8px 3px; }
 .app.modal .sheet, .app.modal .pill, .app.modal .agent, .app.modal .toast { visibility: hidden; }
+
+/* Between a phone and a wide screen there is no room for the bar between two panels: it sits over them. */
+@media (min-width: 721px) and (max-width: 1240px) {
+  .app.open.detail .agent { left: 50%; width: min(620px, calc(100vw - 48px)); }
+}
+.trend svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* The account menu hangs below the header, so a short panel stays tall enough to show all of it. */
+.sheet:not(.wide) { min-height: 190px; }
