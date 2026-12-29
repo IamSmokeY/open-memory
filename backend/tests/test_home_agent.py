@@ -418,3 +418,35 @@ async def test_the_home_page_and_a_summary_window_load(store):
     assert page["periods"] and "projects" in page
     first, last = home.window("7d", "Asia/Kolkata", None)
     assert first < last
+
+
+async def test_a_reply_is_read_in_pieces_and_only_by_its_owner():
+    import asyncio
+
+    gate = asyncio.Event()
+
+    async def reply():
+        yield {"type": "step", "text": "Looking"}
+        await gate.wait()
+        yield {"type": "done", "answer": "Here."}
+
+    run_id = (await home.run("tester", reply()))["id"]
+    first = await home.read("tester", run_id, 0, wait=2)
+    assert [e["type"] for e in first["events"]] == ["step"] and not first["done"]
+    assert (await home.read("tester", run_id, first["next"], wait=0.05))["events"] == []  # nothing new yet
+    gate.set()
+    rest = await home.read("tester", run_id, first["next"], wait=2)
+    assert [e["type"] for e in rest["events"]] == ["done"]
+    assert (await home.read("tester", run_id, rest["next"], wait=1))["done"]
+    with pytest.raises(GraphError):
+        await home.read("someone-else", run_id, 0, wait=0.05)
+
+
+async def test_a_reply_that_breaks_still_ends_with_a_word():
+    async def reply():
+        yield {"type": "step", "text": "Looking"}
+        raise RuntimeError("boom")
+
+    run_id = (await home.run("tester", reply()))["id"]
+    out = await home.read("tester", run_id, 1, wait=2)
+    assert out["events"][-1]["type"] == "error" and out["done"]

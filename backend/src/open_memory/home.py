@@ -8,6 +8,7 @@ summaries table until the memories they were written from change.
 """
 
 import asyncio
+import contextlib
 import html
 import json
 import logging
@@ -19,7 +20,7 @@ from collections import Counter
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
-from .store import ME_ID, ROOT_ID, SEARCH_FLOOR, SHOWN, GraphError, GraphStore, InvalidInput, _now, _utc
+from .store import ME_ID, ROOT_ID, SEARCH_FLOOR, SHOWN, GraphError, GraphStore, InvalidInput, NotFound, _now, _utc
 from .summaries import SummaryError, _zone, fingerprint
 
 log = logging.getLogger("open_memory")
@@ -382,7 +383,8 @@ def _trace(turn: dict) -> None:
     if not path:
         return
     try:
-        with open(path, "a", encoding="utf-8") as out:
+        # It holds what was asked and what was read, so nobody else on the machine can open it.
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600), "a", encoding="utf-8") as out:
             out.write(json.dumps(turn, ensure_ascii=False, default=str) + "\n")
     except OSError:
         log.warning("could not write the agent trace to %s", path)
@@ -1169,9 +1171,10 @@ async def converse(
                 shown = upto
         calls = [b for b in res.content if b.type == "tool_use"]
         searched += sum(1 for b in calls if b.name == "search")
-        if res.stop_reason == "max_tokens" and calls:
-            # Cut off part way through its tool calls: carrying out the ones that arrived would be half a job.
-            raise SummaryError("That ran too long to finish. Nothing more was changed; try a smaller ask.")
+        if calls and res.stop_reason != "tool_use":
+            # Cut off part way through its tool calls (too long, or the line to the model dropped): carrying
+            # out the ones that arrived, perhaps with half their arguments, would be half a job.
+            raise SummaryError("That was cut off before it finished. Nothing more was changed; try again.")
         if not calls:
             # "Nothing is saved" is only true after looking under other words than the ones they used.
             if skill or pushed or turn >= rounds - 2 or not _NOTHING.search(written):
@@ -1569,6 +1572,7 @@ def _picked(args: dict, memories: list[dict]) -> dict:
 
 
 DREAM_SUBJECTS = 16
+TEXT_MOST = 2000
 
 
 def _details(text: str | None) -> set[str]:
@@ -1740,6 +1744,72 @@ async def _dream_job(
                 job["events"].append({"type": "error", "text": "The dream was stopped. What it changed is kept."})
             job["done"], job["ended"] = True, time.time()
             job["more"].notify_all()
+
+
+# A reply runs on the server and the page reads it in short requests. The host in front of the server
+# hands a response over only once it is complete and ends any request after a minute, so a reply
+# sent as one long response would show nothing while it worked and be lost when it ran long.
+_RUNS: dict[tuple[str, str], dict] = {}
+RUNS_AT_ONCE = 3
+
+
+async def run(owner: str, events: AsyncIterator[dict]) -> dict:
+    """Start a reply (the events of converse or follow) and give the id to read it by."""
+    now = time.time()
+    for key, old in list(_RUNS.items()):
+        if old["done"] and now - old["ended"] > 600:
+            del _RUNS[key]
+    if sum(1 for (who, _), r in _RUNS.items() if who == owner and not r["done"]) >= RUNS_AT_ONCE:
+        raise InvalidInput("Still working on the last things you asked. Give it a moment.")
+    this: dict = {"events": [], "done": False, "ended": 0.0, "more": asyncio.Condition()}
+
+    async def put(event: dict) -> None:
+        async with this["more"]:
+            this["events"].append(event)
+            this["more"].notify_all()
+
+    async def go() -> None:
+        try:
+            async for event in events:
+                await put(event)
+        except (GraphError, SummaryError) as exc:
+            await put({"type": "error", "text": str(exc)})
+        except Exception:
+            log.exception("a reply failed")
+            await put({"type": "error", "text": "That stopped on an error. What it changed so far is kept."})
+        finally:
+            async with this["more"]:
+                if not this["events"] or this["events"][-1].get("type") not in ("done", "error"):
+                    this["events"].append({"type": "error", "text": "That was stopped. What it changed is kept."})
+                this["done"], this["ended"] = True, time.time()
+                this["more"].notify_all()
+
+    run_id = secrets.token_urlsafe(12)
+    _RUNS[(owner, run_id)] = this
+    this["task"] = asyncio.create_task(go())
+    return {"id": run_id}
+
+
+async def read(owner: str, run_id: str, after: int = 0, wait: float = 20.0) -> dict:
+    """What a reply has said since event number `after`: at once when there is something, else as soon as
+    there is, or nothing after `wait` seconds."""
+    this = _RUNS.get((owner, run_id))
+    if this is None:
+        raise NotFound("That reply is no longer here.")
+    after = max(0, after)
+    async with this["more"]:
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(this["more"].wait_for(lambda: len(this["events"]) > after or this["done"]), wait)
+        batch = this["events"][after:]
+        return {"events": batch, "next": after + len(batch), "done": this["done"]}
+
+
+async def stop() -> None:
+    """On shutdown: every reply and dream still going is ended before what they use is closed."""
+    tasks = [r["task"] for r in [*_RUNS.values(), *_JOBS.values()] if "task" in r and not r["task"].done()]
+    for task in tasks:
+        task.cancel()
+    await asyncio.gather(*tasks, return_exceptions=True)
 
 
 def dreaming(owner: str) -> dict:
@@ -2054,6 +2124,8 @@ async def _act(store: GraphStore, name: str, args: dict, memories: list[dict], c
             parts.append(block)
         parts += [_blocks([memories[at[r["id"]]]], tz, at[r["id"]] + 1) for r in rows[8:]]
         return "\n\n".join(parts)
+    if name in ("save", "edit") and len(str(args.get("text") or "").strip()) > TEXT_MOST:
+        raise InvalidInput("the text is too long to save whole; keep it under 2,000 characters.")
     if name == "save":
         item = {
             "label": _text(args.get("title"), 80),

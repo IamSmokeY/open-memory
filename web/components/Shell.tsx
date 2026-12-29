@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useBack } from "@/lib/back";
 import { graph } from "@/lib/graph";
@@ -80,6 +80,7 @@ function Account({ me }: { me: Me }) {
 
 function Frame({ me, children }: { me: Me; children: React.ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
   const { toast, dismiss, pick, setPick, reading, setReading } = useStore();
   // The panel beside the graph: open, wide for long reading, or shut to a small pill.
   const [shut, setShut] = useState(false);
@@ -170,7 +171,14 @@ function Frame({ me, children }: { me: Me; children: React.ReactNode }) {
         <div className="reading">{children}</div>
       </section>
       {shape === "shut" && (
-        <button type="button" className="pill" onClick={() => setShut(false)}>
+        <button
+          type="button"
+          className="pill"
+          onClick={() => {
+            setShut(false);
+            if (path.startsWith("/graph")) router.push("/");
+          }}
+        >
           <img src="/logo.svg" alt="" width={20} height={20} />
           Open Memory
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

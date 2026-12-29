@@ -21,7 +21,8 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi import Path as InPath
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from mcp.server.auth.handlers import revoke as sdk_revoke
 from mcp.server.auth.handlers.metadata import MetadataHandler
 from mcp.server.auth.routes import build_metadata, cors_middleware
@@ -237,6 +238,7 @@ def create_app(
                 yield
         finally:
             sweeper.cancel()
+            await home.stop()
             await store.db.close()
 
     local = public_url is None
@@ -524,48 +526,35 @@ def create_app(
         ]
         return JSONResponse({"skills": listed}, headers=NO_STORE)
 
-    @data.post("/ask/stream")
-    async def ask_stream(body: AskRequest, s: GraphStore = Depends(user_store)) -> Response:
-        """The same reply as server-sent events, as it is written."""
+    @data.post("/ask/start")
+    async def ask_start(body: AskRequest, s: GraphStore = Depends(user_store)) -> Response:
+        """Start a reply on the server; the page reads it from /run in short requests."""
+        reply = home.converse(
+            s,
+            body.question,
+            body.subject,
+            [t.model_dump() for t in body.history],
+            body.tz,
+            body.focus,
+            [i.model_dump() for i in body.images],
+        )
+        return await _home(home.run(s.owner, reply))
 
-        async def events() -> AsyncIterator[bytes]:
-            try:
-                async for item in home.converse(
-                    s,
-                    body.question,
-                    body.subject,
-                    [t.model_dump() for t in body.history],
-                    body.tz,
-                    body.focus,
-                    [i.model_dump() for i in body.images],
-                ):
-                    yield f"data: {json.dumps(item)}\n\n".encode()
-            except (GraphError, SummaryError) as exc:
-                home._trace({"said": body.question, "selected": body.subject or body.focus, "error": str(exc)})
-                yield f"data: {json.dumps({'type': 'error', 'text': str(exc)})}\n\n".encode()
+    @data.post("/dream/join")
+    async def dream_join(s: GraphStore = Depends(user_store)) -> Response:
+        """Read the running dream from its start, the same way."""
+        return await _home(home.run(s.owner, home.follow(s.owner)))
 
-        headers = NO_STORE | {"X-Accel-Buffering": "no"}
-        return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+    @data.get("/run/{run_id}")
+    async def run_events(
+        run_id: str = InPath(max_length=40), after: int = Query(0, ge=0), s: GraphStore = Depends(user_store)
+    ) -> Response:
+        return await _home(home.read(s.owner, run_id, after))
 
     @data.get("/dream")
     async def dream_state(s: GraphStore = Depends(user_store)) -> Response:
         """Whether a dream is running, so a page that was reloaded can pick it up again."""
         return JSONResponse(home.dreaming(s.owner), headers=NO_STORE)
-
-    @data.get("/dream/stream")
-    async def dream_stream(s: GraphStore = Depends(user_store)) -> Response:
-        """The running dream from its start: what it has done so far, then the rest as it happens."""
-
-        async def events() -> AsyncIterator[bytes]:
-            try:
-                async for item in home.follow(s.owner):
-                    yield f"data: {json.dumps(item)}\n\n".encode()
-            except GraphError as exc:
-                yield f"data: {json.dumps({'type': 'error', 'text': str(exc)})}\n\n".encode()
-
-        return StreamingResponse(
-            events(), media_type="text/event-stream", headers=NO_STORE | {"X-Accel-Buffering": "no"}
-        )
 
     @data.post("/plan")
     async def plan_change(body: PlanRequest, s: GraphStore = Depends(user_store)) -> Response:

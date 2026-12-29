@@ -2464,6 +2464,7 @@ class GraphStore:
                 )
             ]
             await self._insert_edge(db, new_id, old_id, "updates")
+            await self._carry_links(db, old_id, new_id, new["type"])  # its sources and links stay with what is current
             await self._mark_stale(db, affected)
             return {"old": old_id, "new": new_id, "was": old["status"]}
 

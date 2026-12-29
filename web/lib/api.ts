@@ -91,19 +91,13 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-/** What the person said, answered as it is written. */
+/** What the person said, answered as it is written. The reply runs on the server and is read in short
+ * requests, so it survives a dropped connection and a host that cuts long requests off. */
 export async function converse(
   body: { question: string; subject?: string | null; focus?: string | null; history: { q: string; a: string }[]; images?: { media_type: string; data: string }[] },
   on: (event: AgentEvent) => void,
-  signal?: AbortSignal,
 ) {
-  const res = await fetch("/api/ask/stream", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...body, tz: TZ }),
-    signal,
-  });
-  await events(res, on);
+  await follow((await api<{ id: string }>("/api/ask/start", { ...body, tz: TZ })).id, on);
 }
 
 /** Whether a dream is running on the server, or ended within the hour, and which run it is. */
@@ -111,35 +105,38 @@ export const dreamState = () => api<{ id: string | null; running: boolean }>("/a
 
 /** Follow the dream the server is running, from its start: it does not belong to the page that asked for it. */
 export async function followDream(on: (event: AgentEvent) => void) {
-  await events(await fetch("/api/dream/stream", { cache: "no-store" }), on);
+  await follow((await api<{ id: string }>("/api/dream/join", {})).id, on);
 }
 
-async function events(res: Response, on: (event: AgentEvent) => void) {
-  signedOut(res);
-  if (!res.ok || !res.body) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || "That couldn't be answered just now.");
-  }
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let held = "";
+async function follow(id: string, on: (event: AgentEvent) => void) {
+  let after = 0;
+  let misses = 0;
   let ended = false;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      held = (held + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n"); // whole, so a split \r\n is still caught
-      const parts = held.split("\n\n");
-      held = parts.pop() ?? "";
-      for (const part of parts) {
-        if (!part.startsWith("data: ")) continue;
-        const event = JSON.parse(part.slice(6)) as AgentEvent;
-        if (event.type === "done" || event.type === "error") ended = true;
-        on(event);
-      }
+  for (;;) {
+    let res: Response;
+    try {
+      res = await fetch(`/api/run/${encodeURIComponent(id)}?after=${after}`, { cache: "no-store" });
+    } catch {
+      // The line dropped, not the reply: it is still running on the server, so ask again shortly.
+      if (++misses > 8) throw new Error("The connection was lost. What was changed so far is kept.");
+      await new Promise((r) => setTimeout(r, 1000 * Math.min(misses, 4)));
+      continue;
     }
-  } finally {
-    reader.releaseLock();
+    signedOut(res);
+    if (res.status === 404) throw new Error("The reply was cut off because the server restarted. What it changed so far is kept.");
+    if (!res.ok) {
+      if (++misses > 8) throw new Error("That couldn't be answered just now.");
+      await new Promise((r) => setTimeout(r, 1000 * Math.min(misses, 4)));
+      continue;
+    }
+    misses = 0;
+    const out = (await res.json()) as { events: AgentEvent[]; next: number; done: boolean };
+    after = out.next;
+    for (const event of out.events) {
+      if (event.type === "done" || event.type === "error") ended = true;
+      on(event);
+    }
+    if (out.done) break;
   }
   // A reply that stops without its last event was cut off on the way, not finished.
   if (!ended) throw new Error("The reply was cut off before it finished. What it changed so far is kept.");
